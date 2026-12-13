@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
 <title>Learning Notes</title>
 <meta name="description" content="Self-contained deep-dive courses on Go, distributed systems and Kubernetes.">
 <meta property="og:type" content="website">
@@ -14,6 +15,7 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
+    color-scheme: dark;
     --text: #e6e6f0;
     --muted: #b4b4c8;      /* card descriptions — AA on the card surface */
     --subtle: #9a9ab5;     /* meta lines */
@@ -26,7 +28,14 @@
     background: #0a0a0a linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) fixed;
     min-height: 100vh;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 32px 40px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 56px max(32px, env(safe-area-inset-right)) 40px max(32px, env(safe-area-inset-left)); }
+  a, button { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid #00d2ff; outline-offset: 3px; }
+  h1, h2, .sub { text-wrap: balance; }
+  #skip-link { position: fixed; top: 8px; left: 8px; z-index: 10; padding: 10px 16px; border-radius: 6px; background: #080818; color: #fff; transform: translateY(-200%); }
+  #skip-link:focus { transform: none; }
+  #courses:focus { outline: none; }  /* only focused by the skip link */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* ── Header ── */
   header { text-align: center; margin-bottom: 36px; }
@@ -116,14 +125,21 @@
   footer a:hover { color: #fff; }
 
   @media (max-width: 760px) {
-    .wrap { padding: 40px 16px 32px; }
+    .wrap { padding: 40px 16px calc(32px + env(safe-area-inset-bottom)); }
+    .filters button { min-height: 44px; padding: 5px 18px; }
+    .cta .continue { padding: 12px 0; margin: -12px 0; }
     header h1 { font-size: 34px; }
     .courses { grid-template-columns: 1fr; }
     .card { padding: 20px 20px 16px; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .filters button { transition: none; }
+    .card:hover, .card:focus-within { transform: none; }
+  }
 </style>
 </head>
 <body>
+<a id="skip-link" href="#courses">Skip to courses</a>
 <div class="wrap">
 
   <header>
@@ -132,14 +148,15 @@
     <div class="meta">5 courses &middot; 54 chapters &middot; ~7 hours of reading</div>
   </header>
 
-  <nav class="filters" aria-label="Filter by subject">
+  <div class="filters" role="group" aria-label="Filter by subject">
     <button type="button" data-filter="all" aria-pressed="true">All</button>
     <button type="button" data-filter="go" aria-pressed="false">Go</button>
     <button type="button" data-filter="distributed" aria-pressed="false">Distributed systems</button>
     <button type="button" data-filter="kubernetes" aria-pressed="false">Kubernetes</button>
-  </nav>
+  </div>
+  <div class="sr-only" role="status" id="filter-status"></div>
 
-  <main class="courses">
+  <main class="courses" id="courses" tabindex="-1">
 
     <article class="card" data-group="go" data-file="deep-go.html" style="--accent:#38bdf8">
       <div class="card-top">
@@ -157,7 +174,7 @@
         <span class="tag">Generics</span>
         <span class="tag">GC &amp; scheduler</span>
       </div>
-      <div class="cta"><span class="start">Start reading &rarr;</span><a class="continue" hidden></a></div>
+      <div class="cta"><span class="start">Start reading <span aria-hidden="true">&rarr;</span></span><a class="continue" hidden></a></div>
     </article>
 
     <article class="card" data-group="go" data-file="concurrency-go.html" style="--accent:#2dd4bf">
@@ -176,7 +193,7 @@
         <span class="tag">Sync primitives</span>
         <span class="tag">Lock-free</span>
       </div>
-      <div class="cta"><span class="start">Start reading &rarr;</span><a class="continue" hidden></a></div>
+      <div class="cta"><span class="start">Start reading <span aria-hidden="true">&rarr;</span></span><a class="continue" hidden></a></div>
     </article>
 
     <article class="card" data-group="distributed" data-file="resiliency-patterns.html" style="--accent:#fbbf24">
@@ -195,7 +212,7 @@
         <span class="tag">Queues</span>
         <span class="tag">Caching</span>
       </div>
-      <div class="cta"><span class="start">Start reading &rarr;</span><a class="continue" hidden></a></div>
+      <div class="cta"><span class="start">Start reading <span aria-hidden="true">&rarr;</span></span><a class="continue" hidden></a></div>
     </article>
 
     <article class="card" data-group="kubernetes" data-file="kubernetes.html" style="--accent:#60a5fa">
@@ -214,7 +231,7 @@
         <span class="tag">GitOps</span>
         <span class="tag">Operators</span>
       </div>
-      <div class="cta"><span class="start">Start reading &rarr;</span><a class="continue" hidden></a></div>
+      <div class="cta"><span class="start">Start reading <span aria-hidden="true">&rarr;</span></span><a class="continue" hidden></a></div>
     </article>
 
     <article class="card" data-group="kubernetes" data-file="ckad.html" style="--accent:#a78bfa">
@@ -233,7 +250,7 @@
         <span class="tag">RBAC &amp; security</span>
         <span class="tag">Networking</span>
       </div>
-      <div class="cta"><span class="start">Start reading &rarr;</span><a class="continue" hidden></a></div>
+      <div class="cta"><span class="start">Start reading <span aria-hidden="true">&rarr;</span></span><a class="continue" hidden></a></div>
     </article>
 
   </main>
@@ -249,13 +266,31 @@
   // ── Subject filter ──
   var buttons = document.querySelectorAll('.filters button');
   var cards = document.querySelectorAll('.card');
+  var status = document.getElementById('filter-status');
+  function applyFilter(f, announce) {
+    var shown = 0;
+    buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-filter') === f)); });
+    cards.forEach(function (c) {
+      c.hidden = f !== 'all' && c.getAttribute('data-group') !== f;
+      if (!c.hidden) shown++;
+    });
+    if (announce) status.textContent = shown + (shown === 1 ? ' course' : ' courses') + ' shown';
+  }
+  // The filter lives in the URL (?subject=go), so it can be shared and survives Back
+  function fromUrl() {
+    var f = new URLSearchParams(location.search).get('subject');
+    return Array.prototype.some.call(buttons, function (b) { return b.getAttribute('data-filter') === f; }) ? f : 'all';
+  }
   buttons.forEach(function (b) {
     b.addEventListener('click', function () {
       var f = b.getAttribute('data-filter');
-      buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      cards.forEach(function (c) { c.hidden = f !== 'all' && c.getAttribute('data-group') !== f; });
+      applyFilter(f, true);
+      var url = new URL(location.href);
+      if (f === 'all') url.searchParams.delete('subject'); else url.searchParams.set('subject', f);
+      try { history.replaceState(null, '', url); } catch (e) {}
     });
   });
+  applyFilter(fromUrl(), false);
 
   // ── "Continue at N.M" from the section each course page last saved ──
   cards.forEach(function (c) {

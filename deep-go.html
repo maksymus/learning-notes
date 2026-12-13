@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080818">
 <title>Deep Go — Comprehensive Course</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,7 +36,7 @@
   .warning { background: #fff8e1; border-left: 4px solid #f59e0b; padding: 14px 18px; margin: 16px 0; border-radius: 0 6px 6px 0; }
   .warning strong { color: #d97706; }
   .key-concept { background: #f5f0ff; border: 1px solid #c4b5fd; padding: 16px 20px; margin: 16px 0; border-radius: 8px; }
-  .key-concept h5 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .key-concept h4 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
   ul, ol { margin: 10px 0 16px 28px; }
   li { margin-bottom: 5px; }
   .go-keyword { color: #ff7b72; }
@@ -203,11 +204,11 @@
   .section-num { font-family: 'Courier New', monospace; font-size: 0.68em; font-weight: 400; color: #aaa; letter-spacing: 0; margin-right: 7px; vertical-align: middle; }
 
   /* ── Key-concept icon ── */
-  .key-concept h5::before { content: "▸ "; color: #9b72ff; }
+  .key-concept h4::before { content: "▸ "; color: #9b72ff; }
 
   /* ── Chapter summary card ── */
   .chapter-summary { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 24px 28px; margin: 40px 0 0; }
-  .chapter-summary h5 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
+  .chapter-summary h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
   .chapter-summary ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
   .chapter-summary ul li { font-size: 13px; color: #c9d1d9; padding-left: 16px; position: relative; line-height: 1.5; }
   .chapter-summary ul li::before { content: "→"; position: absolute; left: 0; color: #00d2ff; font-size: 11px; top: 3px; }
@@ -223,6 +224,8 @@
 <script>
   // Apply the saved theme before first paint (shared key with every course page).
   try { var t = localStorage.getItem('ln-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  // Smooth scrolling, unless the reader asked for less motion
+  window.lnScroll = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 </script>
 <style>
   /* Inline code inside the dark Key Takeaways card */
@@ -259,12 +262,12 @@
     html:not([data-theme="light"]) .warning { background: #2a2110; }
     html:not([data-theme="light"]) .warning strong { color: #f5b942; }
     html:not([data-theme="light"]) .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html:not([data-theme="light"]) .key-concept h5 { color: #b49cff; }
+    html:not([data-theme="light"]) .key-concept h4 { color: #b49cff; }
     html:not([data-theme="light"]) td { border-bottom-color: #2a2d3a; }
     html:not([data-theme="light"]) tr:nth-child(even) { background: #151824; }
     html:not([data-theme="light"]) tbody tr:hover { background: #1c2030 !important; }
     html:not([data-theme="light"]) .section-break { border-top-color: #2a2d3a; }
-    html:not([data-theme="light"]) .section-num { color: #7a7d90; }
+    html:not([data-theme="light"]) .section-num { color: #9093a8; }
     html:not([data-theme="light"]) .chapter-summary { border: 1px solid #2a2d3a; }
   }
   @media screen {
@@ -281,36 +284,114 @@
     html[data-theme="dark"] .warning { background: #2a2110; }
     html[data-theme="dark"] .warning strong { color: #f5b942; }
     html[data-theme="dark"] .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html[data-theme="dark"] .key-concept h5 { color: #b49cff; }
+    html[data-theme="dark"] .key-concept h4 { color: #b49cff; }
     html[data-theme="dark"] td { border-bottom-color: #2a2d3a; }
     html[data-theme="dark"] tr:nth-child(even) { background: #151824; }
     html[data-theme="dark"] tbody tr:hover { background: #1c2030 !important; }
     html[data-theme="dark"] .section-break { border-top-color: #2a2d3a; }
-    html[data-theme="dark"] .section-num { color: #7a7d90; }
+    html[data-theme="dark"] .section-num { color: #9093a8; }
     html[data-theme="dark"] .chapter-summary { border: 1px solid #2a2d3a; }
+  }
+  /* ── Accessibility and interaction (Web Interface Guidelines) ── */
+  :root { color-scheme: light; }
+  @media screen and (prefers-color-scheme: dark) { html:not([data-theme="light"]) { color-scheme: dark; } }
+  @media screen { html[data-theme="dark"] { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; } }
+  a, button { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid #7b2ff7; outline-offset: 2px; }
+  #sidebar :focus-visible, #nav-toggle:focus-visible, #back-to-top:focus-visible, .code-wrap :focus-visible { outline-color: #00d2ff; }
+  #sidebar :focus-visible, .code-wrap pre:focus-visible { outline-offset: -2px; }
+  #skip-link { position: fixed; top: 8px; left: 8px; z-index: 3000; padding: 10px 16px; border-radius: 6px; background: #080818; color: #fff; transform: translateY(-200%); }
+  #skip-link:focus { transform: none; }
+  #content:focus { outline: none; }  /* only focused by the skip link */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  h3[id] { scroll-margin-top: 16px; }
+  #progress-bar { width: 100%; transform: scaleX(0); transform-origin: 0 50%; }
+  #sidebar { overscroll-behavior: contain; }
+  .table-wrap { overflow-x: auto; }
+  p, li, td { overflow-wrap: break-word; }
+  .key-concept h4, .chapter-summary h4 { margin-top: 0; }
+  html .chapter-summary h4, html[data-theme] .chapter-summary h4 { color: #8b949e; }
+
+  /* Collapsed sections and the hidden button must not take keyboard focus */
+  .nav-sections { display: none; max-height: none; }
+  .nav-ch.open .nav-sections { display: block; max-height: none; }
+  #back-to-top { visibility: hidden; }
+  #back-to-top.visible { visibility: visible; }
+
+  /* Contrast: WCAG AA (4.5:1) for small text */
+  .nav-sections li a { color: #9c9cb8; }
+  .nav-sections li a .sec-num, .nav-ch-arrow { color: #8686a6; }
+  #sidebar-close { color: #a0a0c0; }
+  #sidebar-close:hover { color: #fff; }
+  .cover .subtitle { color: #a0a0b8; }
+  .section-num { color: #6b6b80; }
+  .tip strong { color: #0062a8; }
+  .warning strong { color: #9a5200; }
+
+  @media screen and (max-width: 768px) {
+    /* Top bar: keeps the menu button off the text */
+    body { padding-top: calc(52px + env(safe-area-inset-top)); }
+    body::before { content: attr(data-course); position: fixed; inset: 0 0 auto 0; z-index: 900; box-sizing: border-box;
+      height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0 64px; line-height: 52px;
+      background: #080818; border-bottom: 1px solid rgba(255,255,255,0.1); color: #e0e0ff; font-size: 14px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #nav-toggle { z-index: 950; width: 44px; height: 44px; top: calc(4px + env(safe-area-inset-top)); left: 8px; border-color: transparent; }
+    h3[id], .chapter { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }
+    .chapter { scroll-margin-top: calc(52px + env(safe-area-inset-top)); }
+
+    /* Off-canvas sidebar: unfocusable while closed, finger-sized targets while open */
+    #sidebar { visibility: hidden; padding-top: env(safe-area-inset-top); transition: transform 0.25s ease, visibility 0s 0.25s; }
+    #sidebar.open { visibility: visible; transition: transform 0.25s ease; }
+    #home-link { padding: 14px 16px 8px; }
+    #theme-toggle, #sidebar-close { width: 44px; height: 44px; }
+    .nav-ch-btn { min-height: 44px; }
+    .nav-sections li a { padding-top: 11px; padding-bottom: 11px; }
+    .copy-btn { padding: 8px 14px; }
+    #back-to-top { width: 44px; height: 44px; line-height: 44px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+    /* Give the text the width of the screen */
+    .chapter, .toc { padding: 32px 20px; }
+    .chapter-header { margin: -32px -20px 28px; padding: 32px 20px; }
+    .chapter-header h2 { font-size: 28px; line-height: 1.25; }
+    .cover { padding: 40px 20px; }
+    .cover h1 { font-size: 44px; line-height: 1.15; }
+    .chapter-summary ul { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* Printing: content only, no navigation */
+  @media print {
+    body { padding: 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }  /* paper cannot scroll */
+    #skip-link, #progress-bar, #sidebar, #sidebar-overlay, #nav-toggle, #back-to-top, .copy-btn { display: none !important; }
   }
 </style>
 <!-- /ln-shared:head -->
 </head>
 <body>
+<a id="skip-link" href="#content">Skip to content</a>
 
 <div id="progress-bar"></div>
-<button id="back-to-top" title="Back to top">↑</button>
-<button id="nav-toggle" title="Open navigation">☰</button>
+<button id="back-to-top" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<button id="nav-toggle" type="button" title="Open navigation" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
 <div id="sidebar-overlay"></div>
 
-<nav id="sidebar">
+<nav id="sidebar" aria-label="Course contents">
   <div id="sidebar-logo">
-    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Deep Go</a>
-    <button id="sidebar-close" title="Close">×</button>
+    <a href="#">Deep Go</a>
+    <button id="sidebar-close" type="button" title="Close navigation" aria-label="Close navigation">×</button>
   </div>
   <div id="sidebar-body">
 
     <div class="nav-ch open" id="nav-ch1">
-      <button class="nav-ch-btn" data-ch="ch1">
+      <button type="button" class="nav-ch-btn" data-ch="ch1">
         <span class="nav-ch-num">01</span>
         <span class="nav-ch-label">Data Types &amp; Slices</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s1-1"><span class="sec-num">1.1</span>Zero Values &amp; Type System</a></li>
@@ -325,10 +406,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch2">
-      <button class="nav-ch-btn" data-ch="ch2">
+      <button type="button" class="nav-ch-btn" data-ch="ch2">
         <span class="nav-ch-num">02</span>
         <span class="nav-ch-label">Strings &amp; Maps</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s2-1"><span class="sec-num">2.1</span>Character Encodings</a></li>
@@ -341,10 +422,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch3">
-      <button class="nav-ch-btn" data-ch="ch3">
+      <button type="button" class="nav-ch-btn" data-ch="ch3">
         <span class="nav-ch-num">03</span>
         <span class="nav-ch-label">Functions &amp; Structs</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s3-1"><span class="sec-num">3.1</span>Internals &amp; Calling Conventions</a></li>
@@ -357,10 +438,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch4">
-      <button class="nav-ch-btn" data-ch="ch4">
+      <button type="button" class="nav-ch-btn" data-ch="ch4">
         <span class="nav-ch-num">04</span>
         <span class="nav-ch-label">Interfaces &amp; Errors</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s4-1"><span class="sec-num">4.1</span>Interface Internals</a></li>
@@ -371,10 +452,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch5">
-      <button class="nav-ch-btn" data-ch="ch5">
+      <button type="button" class="nav-ch-btn" data-ch="ch5">
         <span class="nav-ch-num">05</span>
         <span class="nav-ch-label">Generics &amp; Memory</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s5-1"><span class="sec-num">5.1</span>Generics</a></li>
@@ -385,10 +466,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch6">
-      <button class="nav-ch-btn" data-ch="ch6">
+      <button type="button" class="nav-ch-btn" data-ch="ch6">
         <span class="nav-ch-num">06</span>
         <span class="nav-ch-label">GC &amp; Scheduler</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s6-1"><span class="sec-num">6.1</span>Garbage Collector</a></li>
@@ -402,6 +483,7 @@
   </div>
 </nav>
 
+<main id="content" tabindex="-1">
 <!-- COVER -->
 <div class="cover">
   <div>
@@ -492,7 +574,7 @@
   <p>Every variable in Go is initialized to its <strong>zero value</strong> automatically. This eliminates
   an entire class of bugs common in C/C++ where uninitialized memory contains garbage.</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Type</th><th>Zero Value</th><th>Size (64-bit)</th></tr>
     <tr><td>bool</td><td>false</td><td>1 byte</td></tr>
     <tr><td>int8/uint8</td><td>0</td><td>1 byte</td></tr>
@@ -504,7 +586,7 @@
     <tr><td>slice</td><td>nil</td><td>24 bytes (ptr+len+cap)</td></tr>
     <tr><td>pointer/map/chan/func</td><td>nil</td><td>8 bytes</td></tr>
     <tr><td>interface</td><td>nil</td><td>16 bytes (type+data)</td></tr>
-  </table>
+  </table></div>
 
 <pre><code>package main
 
@@ -531,7 +613,7 @@ func main() {
 }</code></pre>
 
   <div class="key-concept">
-    <h5>Primitive vs Composite Types</h5>
+    <h4>Primitive vs Composite Types</h4>
     <p><strong>Primitive types</strong> (bool, int*, uint*, float*, complex*, string, pointer) are atomic — they have no sub-structure visible to the language. <strong>Composite types</strong> (array, slice, map, struct, channel, function, interface) are composed of other types.</p>
     <p>Go distinguishes <strong>type definitions</strong> from <strong>type aliases</strong>. A type definition (<span class="inline-code">type Celsius float64</span>) creates a new distinct type — no implicit conversion to/from <span class="inline-code">float64</span>. A type alias (<span class="inline-code">type MyFloat = float64</span>) is just another name for the exact same type. This distinction matters for method sets: you can declare methods on a defined type, but not on an alias of a built-in type.</p>
     <p><strong>Named types</strong> carry their own method set and satisfy interfaces independently. <strong>Unnamed (composite literal) types</strong> like <span class="inline-code">[]int</span> or <span class="inline-code">struct{ X int }</span> are structurally typed and interchangeable if their underlying types match.</p>
@@ -972,7 +1054,7 @@ func main() {
 </code></pre>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 1</h5>
+    <h4>Key Takeaways — Chapter 1</h4>
     <ul>
       <li>Zero values eliminate uninitialized memory bugs by design</li>
       <li>Two's complement: overflow wraps and is defined behavior in Go</li>
@@ -997,13 +1079,13 @@ func main() {
   <p>Go source files are UTF-8. The <span class="inline-code">string</span> type stores arbitrary bytes,
   but by convention they are UTF-8 encoded text.</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Encoding</th><th>Unit</th><th>Range</th><th>Notes</th></tr>
     <tr><td>ASCII</td><td>1 byte</td><td>0–127</td><td>English only</td></tr>
     <tr><td>UTF-8</td><td>1–4 bytes</td><td>Full Unicode</td><td>ASCII-compatible, Go default</td></tr>
     <tr><td>UTF-16</td><td>2 or 4 bytes</td><td>Full Unicode</td><td>Used by Windows, JavaScript</td></tr>
     <tr><td>UTF-32</td><td>4 bytes (fixed)</td><td>Full Unicode</td><td>Simple but memory-heavy</td></tr>
-  </table>
+  </table></div>
 
 <pre><code>package main
 
@@ -1153,7 +1235,7 @@ func main() {
 </code></pre>
 
   <div class="key-concept">
-    <h5>SSO — Small String Optimization</h5>
+    <h4>SSO — Small String Optimization</h4>
     <p>Languages like C++ store short strings (≤15 chars typically) inline in the string struct itself, avoiding a heap allocation. <strong>Go does not implement SSO</strong> for the general <span class="inline-code">string</span> type — even a 1-byte string requires a pointer to backing data. However, the compiler <em>does</em> optimise string constants: string literals are placed in the read-only data segment (<span class="inline-code">.rodata</span>) of the binary, so they never involve heap allocations at all.</p>
     <p><strong>String interning</strong> is the practice of de-duplicating equal strings so they share one backing array. Go constant strings are automatically interned by the compiler (same literal → same pointer). Runtime strings created dynamically are <em>not</em> automatically interned. The <span class="inline-code">unique</span> package (Go 1.23+) provides <span class="inline-code">unique.Make[string]</span> for runtime interning. Manual interning via a <span class="inline-code">map[string]string</span> is also common in high-performance parsers to reduce GC pressure when many equal strings are alive simultaneously.</p>
   </div>
@@ -1381,7 +1463,7 @@ func main() {
 </code></pre>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 2</h5>
+    <h4>Key Takeaways — Chapter 2</h4>
     <ul>
       <li>Strings are immutable (ptr + len); <code>range</code> iterates runes, not bytes</li>
       <li>Use <code>strings.Builder</code> with <code>Grow</code> for efficient string construction</li>
@@ -1826,7 +1908,7 @@ func main() {
 </code></pre>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 3</h5>
+    <h4>Key Takeaways — Chapter 3</h4>
     <ul>
       <li>Go 1.17+ uses register-based ABI — up to 9 args in registers, no stack write overhead</li>
       <li>Inlining is controlled by a budget (~80 nodes); use <code>-gcflags="-m"</code> to inspect decisions</li>
@@ -2193,7 +2275,7 @@ func main() {
 </code></pre>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 4</h5>
+    <h4>Key Takeaways — Chapter 4</h4>
     <ul>
       <li>An interface is (itab ptr, data ptr); itab is cached globally by (iface type, concrete type)</li>
       <li>A non-nil interface holding a nil pointer is NOT nil — a common source of bugs</li>
@@ -2594,7 +2676,7 @@ func main() {
 </code></pre>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 5</h5>
+    <h4>Key Takeaways — Chapter 5</h4>
     <ul>
       <li>GCShape stenciling: all pointer-shaped types share one generic instantiation + a dictionary</li>
       <li>Reflection is ~10–50× slower than direct code; cache <code>reflect.Type</code> per type</li>
@@ -3129,7 +3211,7 @@ func main() {
 </code></pre>
 
   <div class="key-concept">
-    <h5>Key Takeaways — Chapter 6</h5>
+    <h4>Key Takeaways — Chapter 6</h4>
     <ul>
       <li><strong>GC</strong>: Concurrent tri-color mark &amp; sweep. Tune with GOGC and GOMEMLIMIT.</li>
       <li><strong>Goroutines</strong>: Cheap (8KB stack), cooperatively + asynchronously preempted.</li>
@@ -3150,6 +3232,8 @@ func main() {
   <code style="color: #d2a8ff;">go build -gcflags="-m"</code>, <code style="color: #d2a8ff;">go run -race</code></p>
 </div>
 
+</main>
+
 <script>
 (function () {
 
@@ -3158,7 +3242,7 @@ func main() {
   function updateBar() {
     var scrolled = window.scrollY;
     var total = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
+    bar.style.transform = 'scaleX(' + (total > 0 ? scrolled / total : 0) + ')';
   }
   window.addEventListener('scroll', updateBar, { passive: true });
   updateBar();
@@ -3169,7 +3253,7 @@ func main() {
     btt.classList.toggle('visible', window.scrollY > 400);
   }, { passive: true });
   btt.addEventListener('click', function () {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.lnScroll });
   });
 
   // ── Mobile sidebar toggle ──
@@ -3252,7 +3336,7 @@ func main() {
       var sbScrollTop = sb.scrollTop;
       var sbH = sb.clientHeight;
       if (linkTop < sbScrollTop + 60 || linkTop > sbScrollTop + sbH - 80) {
-        sb.scrollTo({ top: linkTop - sbH / 2, behavior: 'smooth' });
+        sb.scrollTo({ top: linkTop - sbH / 2, behavior: window.lnScroll });
       }
     }
 
@@ -3356,9 +3440,11 @@ func main() {
   if (logo) {
     var btn = document.createElement('button');
     btn.id = 'theme-toggle';
+    btn.type = 'button';
     function label() {
       btn.textContent = isDark() ? '☀' : '☾';
       btn.title = isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-label', btn.title);
     }
     btn.addEventListener('click', function () {
       var next = isDark() ? 'light' : 'dark';
@@ -3379,6 +3465,70 @@ func main() {
     home.textContent = '← All courses';
     sidebar.insertBefore(home, logo);
   }
+
+  // ── Accessibility: names, states and focus ──
+  var chrome = document.getElementById('sidebar');
+  var menu = document.getElementById('nav-toggle');
+  var closer = document.getElementById('sidebar-close');
+  var content = document.getElementById('content');
+  if (logo) document.body.setAttribute('data-course', logo.querySelector('a').textContent);
+
+  // Chapter buttons announce open/closed; the section being read is the current link
+  function syncChapter(ch) {
+    ch.querySelector('.nav-ch-btn').setAttribute('aria-expanded', String(ch.classList.contains('open')));
+  }
+  function syncLink(a) {
+    if (a.classList.contains('active')) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+  // On phones the page behind the open menu is inert; closing hands focus back
+  var followedLink = false;
+  function syncMenu() {
+    var open = chrome.classList.contains('open');
+    menu.setAttribute('aria-expanded', String(open));
+    content.inert = open;
+    if (open) { followedLink = false; closer.focus(); }
+    else if (!followedLink) menu.focus({ preventScroll: true });
+  }
+  if (chrome && menu && closer && content) {
+    chrome.querySelectorAll('.nav-ch').forEach(syncChapter);
+    chrome.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-sections a')) followedLink = true;
+    }, true);
+    new MutationObserver(function (changes) {
+      changes.forEach(function (c) {
+        if (c.target === chrome) syncMenu();
+        else if (c.target.classList.contains('nav-ch')) syncChapter(c.target);
+        else if (c.target.matches('.nav-sections a')) syncLink(c.target);
+      });
+    }).observe(chrome, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && chrome.classList.contains('open')) closer.click();
+    });
+  }
+
+  // Announce a successful copy
+  var status = document.createElement('div');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  document.body.appendChild(status);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy-btn');
+    if (!b) return;
+    status.textContent = '';
+    setTimeout(function () { if (b.classList.contains('copied')) status.textContent = 'Code copied'; }, 200);
+  });
+
+  // Code is never translated; blocks that scroll sideways can be reached by keyboard
+  document.querySelectorAll('pre, .inline-code').forEach(function (el) { el.setAttribute('translate', 'no'); });
+  var scrollers = Array.prototype.filter.call(document.querySelectorAll('pre, .table-wrap'), function (el) {
+    return el.scrollWidth > el.clientWidth;
+  });
+  scrollers.forEach(function (el) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', el.tagName === 'PRE' ? 'Code example' : 'Table');
+  });
 
   // ── Remember the last section read, for "Continue at…" on the landing page ──
   var heads = document.querySelectorAll('h3[id^="s"]');

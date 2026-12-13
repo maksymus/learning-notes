@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080818">
 <title>Resiliency Patterns — Comprehensive Course</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,7 +36,7 @@
   .warning { background: #fff8e1; border-left: 4px solid #f59e0b; padding: 14px 18px; margin: 16px 0; border-radius: 0 6px 6px 0; }
   .warning strong { color: #d97706; }
   .key-concept { background: #f5f0ff; border: 1px solid #c4b5fd; padding: 16px 20px; margin: 16px 0; border-radius: 8px; }
-  .key-concept h5 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .key-concept h4 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
   ul, ol { margin: 10px 0 16px 28px; }
   li { margin-bottom: 5px; }
   .go-keyword { color: #ff7b72; }
@@ -203,11 +204,11 @@
   .section-num { font-family: 'Courier New', monospace; font-size: 0.68em; font-weight: 400; color: #aaa; letter-spacing: 0; margin-right: 7px; vertical-align: middle; }
 
   /* ── Key-concept icon ── */
-  .key-concept h5::before { content: "▸ "; color: #9b72ff; }
+  .key-concept h4::before { content: "▸ "; color: #9b72ff; }
 
   /* ── Chapter summary card ── */
   .chapter-summary { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 24px 28px; margin: 40px 0 0; }
-  .chapter-summary h5 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
+  .chapter-summary h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
   .chapter-summary ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
   .chapter-summary ul li { font-size: 13px; color: #c9d1d9; padding-left: 16px; position: relative; line-height: 1.5; }
   .chapter-summary ul li::before { content: "→"; position: absolute; left: 0; color: #00d2ff; font-size: 11px; top: 3px; }
@@ -223,6 +224,8 @@
 <script>
   // Apply the saved theme before first paint (shared key with every course page).
   try { var t = localStorage.getItem('ln-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  // Smooth scrolling, unless the reader asked for less motion
+  window.lnScroll = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 </script>
 <style>
   /* Inline code inside the dark Key Takeaways card */
@@ -259,12 +262,12 @@
     html:not([data-theme="light"]) .warning { background: #2a2110; }
     html:not([data-theme="light"]) .warning strong { color: #f5b942; }
     html:not([data-theme="light"]) .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html:not([data-theme="light"]) .key-concept h5 { color: #b49cff; }
+    html:not([data-theme="light"]) .key-concept h4 { color: #b49cff; }
     html:not([data-theme="light"]) td { border-bottom-color: #2a2d3a; }
     html:not([data-theme="light"]) tr:nth-child(even) { background: #151824; }
     html:not([data-theme="light"]) tbody tr:hover { background: #1c2030 !important; }
     html:not([data-theme="light"]) .section-break { border-top-color: #2a2d3a; }
-    html:not([data-theme="light"]) .section-num { color: #7a7d90; }
+    html:not([data-theme="light"]) .section-num { color: #9093a8; }
     html:not([data-theme="light"]) .chapter-summary { border: 1px solid #2a2d3a; }
   }
   @media screen {
@@ -281,36 +284,114 @@
     html[data-theme="dark"] .warning { background: #2a2110; }
     html[data-theme="dark"] .warning strong { color: #f5b942; }
     html[data-theme="dark"] .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html[data-theme="dark"] .key-concept h5 { color: #b49cff; }
+    html[data-theme="dark"] .key-concept h4 { color: #b49cff; }
     html[data-theme="dark"] td { border-bottom-color: #2a2d3a; }
     html[data-theme="dark"] tr:nth-child(even) { background: #151824; }
     html[data-theme="dark"] tbody tr:hover { background: #1c2030 !important; }
     html[data-theme="dark"] .section-break { border-top-color: #2a2d3a; }
-    html[data-theme="dark"] .section-num { color: #7a7d90; }
+    html[data-theme="dark"] .section-num { color: #9093a8; }
     html[data-theme="dark"] .chapter-summary { border: 1px solid #2a2d3a; }
+  }
+  /* ── Accessibility and interaction (Web Interface Guidelines) ── */
+  :root { color-scheme: light; }
+  @media screen and (prefers-color-scheme: dark) { html:not([data-theme="light"]) { color-scheme: dark; } }
+  @media screen { html[data-theme="dark"] { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; } }
+  a, button { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid #7b2ff7; outline-offset: 2px; }
+  #sidebar :focus-visible, #nav-toggle:focus-visible, #back-to-top:focus-visible, .code-wrap :focus-visible { outline-color: #00d2ff; }
+  #sidebar :focus-visible, .code-wrap pre:focus-visible { outline-offset: -2px; }
+  #skip-link { position: fixed; top: 8px; left: 8px; z-index: 3000; padding: 10px 16px; border-radius: 6px; background: #080818; color: #fff; transform: translateY(-200%); }
+  #skip-link:focus { transform: none; }
+  #content:focus { outline: none; }  /* only focused by the skip link */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  h3[id] { scroll-margin-top: 16px; }
+  #progress-bar { width: 100%; transform: scaleX(0); transform-origin: 0 50%; }
+  #sidebar { overscroll-behavior: contain; }
+  .table-wrap { overflow-x: auto; }
+  p, li, td { overflow-wrap: break-word; }
+  .key-concept h4, .chapter-summary h4 { margin-top: 0; }
+  html .chapter-summary h4, html[data-theme] .chapter-summary h4 { color: #8b949e; }
+
+  /* Collapsed sections and the hidden button must not take keyboard focus */
+  .nav-sections { display: none; max-height: none; }
+  .nav-ch.open .nav-sections { display: block; max-height: none; }
+  #back-to-top { visibility: hidden; }
+  #back-to-top.visible { visibility: visible; }
+
+  /* Contrast: WCAG AA (4.5:1) for small text */
+  .nav-sections li a { color: #9c9cb8; }
+  .nav-sections li a .sec-num, .nav-ch-arrow { color: #8686a6; }
+  #sidebar-close { color: #a0a0c0; }
+  #sidebar-close:hover { color: #fff; }
+  .cover .subtitle { color: #a0a0b8; }
+  .section-num { color: #6b6b80; }
+  .tip strong { color: #0062a8; }
+  .warning strong { color: #9a5200; }
+
+  @media screen and (max-width: 768px) {
+    /* Top bar: keeps the menu button off the text */
+    body { padding-top: calc(52px + env(safe-area-inset-top)); }
+    body::before { content: attr(data-course); position: fixed; inset: 0 0 auto 0; z-index: 900; box-sizing: border-box;
+      height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0 64px; line-height: 52px;
+      background: #080818; border-bottom: 1px solid rgba(255,255,255,0.1); color: #e0e0ff; font-size: 14px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #nav-toggle { z-index: 950; width: 44px; height: 44px; top: calc(4px + env(safe-area-inset-top)); left: 8px; border-color: transparent; }
+    h3[id], .chapter { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }
+    .chapter { scroll-margin-top: calc(52px + env(safe-area-inset-top)); }
+
+    /* Off-canvas sidebar: unfocusable while closed, finger-sized targets while open */
+    #sidebar { visibility: hidden; padding-top: env(safe-area-inset-top); transition: transform 0.25s ease, visibility 0s 0.25s; }
+    #sidebar.open { visibility: visible; transition: transform 0.25s ease; }
+    #home-link { padding: 14px 16px 8px; }
+    #theme-toggle, #sidebar-close { width: 44px; height: 44px; }
+    .nav-ch-btn { min-height: 44px; }
+    .nav-sections li a { padding-top: 11px; padding-bottom: 11px; }
+    .copy-btn { padding: 8px 14px; }
+    #back-to-top { width: 44px; height: 44px; line-height: 44px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+    /* Give the text the width of the screen */
+    .chapter, .toc { padding: 32px 20px; }
+    .chapter-header { margin: -32px -20px 28px; padding: 32px 20px; }
+    .chapter-header h2 { font-size: 28px; line-height: 1.25; }
+    .cover { padding: 40px 20px; }
+    .cover h1 { font-size: 44px; line-height: 1.15; }
+    .chapter-summary ul { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* Printing: content only, no navigation */
+  @media print {
+    body { padding: 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }  /* paper cannot scroll */
+    #skip-link, #progress-bar, #sidebar, #sidebar-overlay, #nav-toggle, #back-to-top, .copy-btn { display: none !important; }
   }
 </style>
 <!-- /ln-shared:head -->
 </head>
 <body>
+<a id="skip-link" href="#content">Skip to content</a>
 
 <div id="progress-bar"></div>
-<button id="back-to-top" title="Back to top">↑</button>
-<button id="nav-toggle" title="Open navigation">☰</button>
+<button id="back-to-top" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<button id="nav-toggle" type="button" title="Open navigation" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
 <div id="sidebar-overlay"></div>
 
-<nav id="sidebar">
+<nav id="sidebar" aria-label="Course contents">
   <div id="sidebar-logo">
-    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Resiliency Patterns</a>
-    <button id="sidebar-close" title="Close">×</button>
+    <a href="#">Resiliency Patterns</a>
+    <button id="sidebar-close" type="button" title="Close navigation" aria-label="Close navigation">×</button>
   </div>
   <div id="sidebar-body">
 
     <div class="nav-ch open" id="nav-ch1">
-      <button class="nav-ch-btn" data-ch="ch1">
+      <button type="button" class="nav-ch-btn" data-ch="ch1">
         <span class="nav-ch-num">01</span>
         <span class="nav-ch-label">Failure &amp; Principles</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s1-1"><span class="sec-num">1.1</span>Distributed Systems &amp; Partial Failure</a></li>
@@ -323,10 +404,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch2">
-      <button class="nav-ch-btn" data-ch="ch2">
+      <button type="button" class="nav-ch-btn" data-ch="ch2">
         <span class="nav-ch-num">02</span>
         <span class="nav-ch-label">Errors &amp; Transient Faults</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s2-1"><span class="sec-num">2.1</span>Retries Done Right</a></li>
@@ -339,10 +420,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch3">
-      <button class="nav-ch-btn" data-ch="ch3">
+      <button type="button" class="nav-ch-btn" data-ch="ch3">
         <span class="nav-ch-num">03</span>
         <span class="nav-ch-label">Load Control &amp; Balancing</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s3-1"><span class="sec-num">3.1</span>Resource Isolation &amp; Bulkhead</a></li>
@@ -355,10 +436,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch4">
-      <button class="nav-ch-btn" data-ch="ch4">
+      <button type="button" class="nav-ch-btn" data-ch="ch4">
         <span class="nav-ch-num">04</span>
         <span class="nav-ch-label">Async &amp; Queues</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s4-1"><span class="sec-num">4.1</span>Brokers: Kafka vs RabbitMQ</a></li>
@@ -371,10 +452,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch5">
-      <button class="nav-ch-btn" data-ch="ch5">
+      <button type="button" class="nav-ch-btn" data-ch="ch5">
         <span class="nav-ch-num">05</span>
         <span class="nav-ch-label">The Caching Layer</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s5-1"><span class="sec-num">5.1</span>Stale Data, TTL &amp; Invalidation</a></li>
@@ -386,10 +467,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch6">
-      <button class="nav-ch-btn" data-ch="ch6">
+      <button type="button" class="nav-ch-btn" data-ch="ch6">
         <span class="nav-ch-num">06</span>
         <span class="nav-ch-label">Detection &amp; Response</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s6-1"><span class="sec-num">6.1</span>Incident Management &amp; Observability</a></li>
@@ -403,6 +484,7 @@
   </div>
 </nav>
 
+<main id="content" tabindex="-1">
 <!-- COVER -->
 <div class="cover">
   <div>
@@ -519,7 +601,7 @@
   coordination.</p>
 
   <div class="key-concept">
-    <h5>Reliability vs Availability vs Fault Tolerance</h5>
+    <h4>Reliability vs Availability vs Fault Tolerance</h4>
     <p><strong>Reliability</strong> is the probability the system performs correctly over a time interval (MTBF — mean time between failures). <strong>Availability</strong> is the fraction of time it is usable (a function of MTBF and MTTR — mean time to recovery). <strong>Fault tolerance</strong> is the system's ability to <em>keep operating correctly despite</em> faults. A system can be highly available but unreliable (up, but returning wrong answers), so the three are not interchangeable.</p>
   </div>
 
@@ -566,12 +648,12 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
   <h3 id="s1-2">1.2 The CAP Theorem &amp; PACELC</h3>
   <p>Eric Brewer's <strong>CAP theorem</strong> states that a distributed data store can provide at most two
   of the following three guarantees simultaneously:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Property</th><th>Meaning</th></tr>
     <tr><td><strong>C</strong>onsistency</td><td>Every read sees the most recent write (linearizability) — all nodes agree.</td></tr>
     <tr><td><strong>A</strong>vailability</td><td>Every request to a non-failing node gets a non-error response.</td></tr>
     <tr><td><strong>P</strong>artition tolerance</td><td>The system keeps working despite messages being lost between nodes.</td></tr>
-  </table>
+  </table></div>
   <p>The common phrasing "pick two" is misleading. In any real network, <strong>partitions happen</strong> —
   cables get cut, switches reboot, GC pauses make a node unreachable. So <strong>P is not optional</strong>.
   The real choice CAP forces is: <em>when a partition occurs</em>, do you sacrifice <strong>C</strong> or
@@ -595,26 +677,26 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
 
   <h3 id="s1-3">1.3 SLA, SLO, SLI &amp; the Nines</h3>
   <p>These three acronyms are constantly confused. The relationship is a hierarchy:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Term</th><th>What it is</th><th>Audience</th></tr>
     <tr><td><strong>SLI</strong> — Indicator</td><td>A <em>measured</em> number: e.g. "ratio of requests served in &lt;200&nbsp;ms" or "successful requests / total".</td><td>Engineers (the raw signal)</td></tr>
     <tr><td><strong>SLO</strong> — Objective</td><td>A <em>target</em> for an SLI: "99.9% of requests succeed over 30 days". Internal goal.</td><td>The team</td></tr>
     <tr><td><strong>SLA</strong> — Agreement</td><td>A <em>contract</em> with consequences (refunds, credits) if the SLO is missed.</td><td>Customers / legal</td></tr>
-  </table>
+  </table></div>
   <p>Set your SLO <strong>stricter</strong> than your SLA, so you have a buffer to react before you owe anyone
   money. The gap between 100% and your SLO is your <strong>error budget</strong> — the amount of unreliability
   you are <em>allowed</em> to spend on releases, experiments, and risk. If you have budget left, ship faster;
   if you've burned it, freeze and stabilize.</p>
 
   <h4>What the nines actually buy you</h4>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Availability</th><th>Downtime / year</th><th>Downtime / month</th><th>Downtime / day</th></tr>
     <tr><td>90% ("one nine")</td><td>36.5 days</td><td>72 hours</td><td>2.4 hours</td></tr>
     <tr><td>99% ("two nines")</td><td>3.65 days</td><td>7.2 hours</td><td>14.4 min</td></tr>
     <tr><td>99.9% ("three nines")</td><td>8.76 hours</td><td>43.8 min</td><td>1.44 min</td></tr>
     <tr><td>99.99% ("four nines")</td><td>52.6 min</td><td>4.38 min</td><td>8.6 sec</td></tr>
     <tr><td>99.999% ("five nines")</td><td>5.26 min</td><td>26 sec</td><td>0.86 sec</td></tr>
-  </table>
+  </table></div>
 
   <div class="tip">
     <strong>Composition kills nines.</strong> If a request depends on 5 services that are each 99.9% available, and the failures are independent, the end-to-end availability is 0.999⁵ ≈ 99.5% — worse than any single component. This is why fan-out architectures need <em>redundancy</em> and <em>fallbacks</em>, not just individually reliable services.
@@ -696,7 +778,7 @@ func (s *Server) Charge(ctx context.Context, key string, amount int64) (Receipt,
   write — <em>strong consistency from quorum overlap</em>. Common choice for N=3: W=2, R=2.</p>
 
   <div class="key-concept">
-    <h5>Tuning W and R</h5>
+    <h4>Tuning W and R</h4>
     <p>W=N, R=1 makes reads fast but writes fragile (any replica down blocks writes). W=1, R=N is the mirror. W=R=⌈(N+1)/2⌉ (majority quorum) balances both and tolerates ⌊N/2⌋ failures. Lowering W+R below N+1 gives you an <strong>AP</strong> system (eventual consistency) — faster, but reads can be stale.</p>
   </div>
 
@@ -724,12 +806,12 @@ func (s *Server) Charge(ctx context.Context, key string, amount int64) (Receipt,
   partition it led. With RF=3 and <code>min.insync.replicas=2</code>, a producer using
   <code>acks=all</code> only gets an acknowledgement once the data is on at least two replicas — so a single
   broker failure loses nothing.</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Setting</th><th>Effect</th></tr>
     <tr><td><code>acks=0</code></td><td>Fire and forget. Fastest, zero durability.</td></tr>
     <tr><td><code>acks=1</code></td><td>Leader has it. Lost if leader dies before replication.</td></tr>
     <tr><td><code>acks=all</code> + <code>min.insync.replicas=2</code></td><td>At least 2 replicas have it before ack. Survives 1 broker loss. The durable default.</td></tr>
-  </table>
+  </table></div>
 
   <h4>How a payment provider handles duplicate payments</h4>
   <p>Payment systems like YooKassa, Stripe, or PayPal live or die by idempotency. The flow that prevents a
@@ -775,12 +857,12 @@ func (s *Server) Charge(ctx context.Context, key string, amount int64) (Receipt,
   Restores must be rehearsed, not assumed.</p>
 
   <div class="key-concept">
-    <h5>The common thread</h5>
+    <h4>The common thread</h4>
     <p>None of these were caused by exotic bugs. They were caused by <strong>automation behaving correctly but unwisely</strong> (GitHub), <strong>hidden shared dependencies</strong> (AWS, Facebook), and <strong>unverified safety nets</strong> (GitLab). Resilience is less about preventing faults — faults are inevitable — and more about <em>limiting their blast radius and guaranteeing a recovery path</em>.</p>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 1</h5>
+    <h4>Key Takeaways — Chapter 1</h4>
     <ul>
       <li>Partial failure means you often can't tell <em>whether</em> a request succeeded — design for that ambiguity</li>
       <li>Partitions are inevitable, so CAP really asks: during a partition, sacrifice C or A?</li>
@@ -815,14 +897,14 @@ func (s *Server) Charge(ctx context.Context, key string, amount int64) (Receipt,
     <li><strong>Is the operation safe to repeat?</strong> Only retry if it's idempotent (§1.4) or guarded by an idempotency key. Retrying a non-idempotent "create order" can create two orders.</li>
   </ol>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Retry</th><th>Do NOT retry</th></tr>
     <tr><td>Connection refused / reset</td><td>400 Bad Request</td></tr>
     <tr><td>Timeout (deadline exceeded)</td><td>401 / 403 (auth)</td></tr>
     <tr><td>503 Service Unavailable</td><td>404 Not Found</td></tr>
     <tr><td>429 Too Many Requests (with backoff)</td><td>422 Unprocessable Entity</td></tr>
     <tr><td>Leader election in progress</td><td>Any business-logic rejection</td></tr>
-  </table>
+  </table></div>
 
   <div class="warning">
     <strong>Retry storms.</strong> Naïve retries amplify load exactly when a service is already struggling. If every client retries 3× during a brownout, you've tripled the traffic to a service that's failing <em>because</em> it's overloaded. Always combine retries with backoff (§2.2), a retry budget, and a circuit breaker (§2.5).
@@ -841,13 +923,13 @@ func (s *Server) Charge(ctx context.Context, key string, amount int64) (Receipt,
   thundering herd.</p>
   <p>The fix is <strong>jitter</strong>: randomize the delay so retries spread out over time. AWS's well-known
   analysis compares four strategies:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Strategy</th><th>Formula (attempt n)</th><th>Verdict</th></tr>
     <tr><td>No jitter</td><td><code>base · 2ⁿ</code></td><td>Synchronized retry waves. Avoid.</td></tr>
     <tr><td>Full jitter</td><td><code>rand(0, base · 2ⁿ)</code></td><td>Best spread; recommended default.</td></tr>
     <tr><td>Equal jitter</td><td><code>half + rand(0, half)</code></td><td>Guarantees a minimum wait; slightly less spread.</td></tr>
     <tr><td>Decorrelated</td><td><code>min(cap, rand(base, prev·3))</code></td><td>Great for long retry chains.</td></tr>
-  </table>
+  </table></div>
 
 <pre><code>// Exponential backoff with full jitter and a deadline.
 func retryWithBackoff(ctx context.Context, op func() error) error {
@@ -967,7 +1049,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
   zombie work amplifying load on an already-slow system.</p>
 
   <div class="key-concept">
-    <h5>Choosing timeout values</h5>
+    <h4>Choosing timeout values</h4>
     <p>Set timeouts from your latency distribution, not gut feel. A good starting point is slightly above p99 of healthy latency — high enough that normal slow requests succeed, low enough that a truly stuck call is cut quickly. The total client deadline should be <em>less</em> than the sum of all downstream timeouts, so the client gives up before doing pointless retries against an already-doomed request.</p>
   </div>
 
@@ -977,12 +1059,12 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
   giving it room to recover and failing your own requests <em>fast</em> instead of slow. The name comes from
   electrical breakers: when current is dangerous, trip the circuit.</p>
   <p>A breaker is a state machine with three states:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>State</th><th>Behaviour</th><th>Transition</th></tr>
     <tr><td><strong>Closed</strong></td><td>Requests flow through; failures are counted.</td><td>Failure rate exceeds threshold → <strong>Open</strong></td></tr>
     <tr><td><strong>Open</strong></td><td>Requests fail <em>immediately</em> (no call made). Fast failure protects the dependency and the caller.</td><td>After a cool-down timeout → <strong>Half-Open</strong></td></tr>
     <tr><td><strong>Half-Open</strong></td><td>A limited number of trial requests are allowed through to probe recovery.</td><td>Trials succeed → <strong>Closed</strong>; any fails → <strong>Open</strong></td></tr>
-  </table>
+  </table></div>
 
 <pre><code>// A minimal circuit breaker. Production options: sony/gobreaker, resilience4j.
 type Breaker struct {
@@ -1064,12 +1146,12 @@ func (s *Catalog) Recommendations(ctx context.Context, user string) []Item {
   </div>
 
   <div class="key-concept">
-    <h5>The layered defense</h5>
+    <h4>The layered defense</h4>
     <p>These patterns compose into a stack. From the inside out: <strong>timeout</strong> bounds each call → <strong>retry + backoff + jitter</strong> handles blips → <strong>circuit breaker</strong> handles sustained outages → <strong>fallback / graceful degradation</strong> keeps the user experience alive → <strong>bulkhead</strong> (Chapter 3) contains the blast radius. No single pattern is sufficient; resilience is the stack.</p>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 2</h5>
+    <h4>Key Takeaways — Chapter 2</h4>
     <ul>
       <li>Only retry transient, idempotent operations — never retry a 4xx or a non-idempotent write blindly</li>
       <li>Exponential backoff <em>with full jitter</em> prevents synchronized retry storms</li>
@@ -1129,12 +1211,12 @@ func (b *Bulkhead) Do(ctx context.Context, op func() error) error {
 var paymentsBulkhead = NewBulkhead(20)
 var searchBulkhead   = NewBulkhead(50)</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Isolation level</th><th>Boundary</th><th>Cost / blast radius</th></tr>
     <tr><td>Pool isolation</td><td>Separate connection/thread pools in one process</td><td>Cheap; protects against pool exhaustion only</td></tr>
     <tr><td>Process isolation</td><td>Separate OS processes / containers</td><td>A crash or memory leak in one can't take the other down</td></tr>
     <tr><td>Physical isolation</td><td>Separate hosts / AZs / regions</td><td>Survives hardware and datacenter failure; highest cost</td></tr>
-  </table>
+  </table></div>
   <p>A related idea is the <strong>shuffle-sharding</strong> used by AWS: assign each customer a small random
   subset of nodes, so a single bad customer (or poisoned request) degrades only the few customers who happen to
   share its shard, not everyone.</p>
@@ -1176,14 +1258,14 @@ func (tb *TokenBucket) Allow() bool {
     return false // throttled -> return 429 with a Retry-After
 }</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Algorithm</th><th>Bursts?</th><th>Notes</th></tr>
     <tr><td>Token bucket</td><td>Yes (up to bucket size)</td><td>Smooth average rate, allows bursts. Most common.</td></tr>
     <tr><td>Leaky bucket</td><td>No (constant outflow)</td><td>Shapes traffic to a steady rate; queues then drops.</td></tr>
     <tr><td>Fixed window</td><td>Yes, at edges</td><td>Simple counter per window; suffers 2× burst at window boundaries.</td></tr>
     <tr><td>Sliding window log</td><td>Smoothed</td><td>Accurate but stores a timestamp per request — memory heavy.</td></tr>
     <tr><td>Sliding window counter</td><td>Smoothed</td><td>Weighted blend of two windows; the practical accurate choice.</td></tr>
-  </table>
+  </table></div>
 
   <div class="warning">
     <strong>The fixed-window boundary bug:</strong> with a limit of 100/minute, a client can send 100 requests at 11:00:59 and 100 more at 11:01:00 — 200 requests in two seconds, double the intended rate. Sliding windows fix this.
@@ -1253,7 +1335,7 @@ func (s *Server) admit(req Request) bool {
 }</code></pre>
 
   <div class="key-concept">
-    <h5>Little's Law — why queues betray you</h5>
+    <h4>Little's Law — why queues betray you</h4>
     <p>Little's Law says <em>L = λ·W</em>: the average number of in-flight requests (L) equals arrival rate (λ) times average latency (W). When a dependency slows (W rises) at constant arrival rate, in-flight count rises proportionally — exhausting threads, memory, and connections. This is the math behind cascading failure, and why <strong>bounding the queue</strong> (shedding) is not optional under overload.</p>
   </div>
 
@@ -1263,7 +1345,7 @@ func (s *Server) admit(req Request) bool {
   the <strong>server</strong> side (a dedicated LB like nginx, HAProxy, or an L4/L7 cloud balancer). Client-side
   avoids an extra hop and single choke point; server-side is simpler and centralizes policy.</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Algorithm</th><th>How it picks</th><th>Best for</th></tr>
     <tr><td>Round robin</td><td>Next server in rotation</td><td>Uniform requests, uniform servers</td></tr>
     <tr><td>Weighted round robin</td><td>Proportional to capacity weights</td><td>Heterogeneous server sizes</td></tr>
@@ -1271,7 +1353,7 @@ func (s *Server) admit(req Request) bool {
     <tr><td>Least response time</td><td>Lowest latency + fewest conns</td><td>Latency-sensitive traffic</td></tr>
     <tr><td>Consistent hashing</td><td>Hash(key) → server ring</td><td>Cache affinity, sticky sessions</td></tr>
     <tr><td>Power of two choices</td><td>Pick 2 at random, take the less loaded</td><td>Great load spread with little state</td></tr>
-  </table>
+  </table></div>
 
   <div class="tip">
     <strong>Power of two random choices ("P2C")</strong> is a beautiful result: sampling just two servers at random and choosing the less loaded one yields exponentially better load distribution than pure random, without the herd problem of "always pick the globally least loaded" (which makes everyone pile onto the same momentarily-idle node).
@@ -1310,21 +1392,21 @@ server {
   <h3 id="s3-6">3.6 Deploy Strategies &amp; Rollback</h3>
   <p>Most outages are triggered by a change. How you <em>roll out</em> that change is itself a resiliency
   decision — the goal is to limit the blast radius of a bad deploy and make reverting trivial.</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Strategy</th><th>Mechanism</th><th>Rollback</th></tr>
     <tr><td><strong>Rolling</strong></td><td>Replace instances a few at a time</td><td>Roll forward/back instance by instance; slow</td></tr>
     <tr><td><strong>Blue-green</strong></td><td>Stand up a full new fleet, switch traffic at once</td><td>Instant — flip traffic back to blue</td></tr>
     <tr><td><strong>Canary</strong></td><td>Send 1% → 5% → 25% → 100% of traffic to the new version</td><td>Stop the rollout; only a fraction was exposed</td></tr>
     <tr><td><strong>Shadow / dark launch</strong></td><td>Mirror real traffic to the new version, discard its responses</td><td>Zero user impact; validates before any exposure</td></tr>
-  </table>
+  </table></div>
 
   <div class="key-concept">
-    <h5>Make rollback boring</h5>
+    <h4>Make rollback boring</h4>
     <p>The single most valuable property of a deploy pipeline is a <strong>fast, automatic rollback</strong> triggered by SLO-burn alerts (Chapter 6). Canaries should be <em>automatically</em> aborted when error rate or latency on the canary exceeds the baseline. Two rules make this safe: keep deploys <strong>backward-compatible</strong> (the new code reads old data and vice-versa) and <strong>decouple schema migrations from code deploys</strong> (expand → migrate → contract), so you can roll back code without a database time-machine.</p>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 3</h5>
+    <h4>Key Takeaways — Chapter 3</h4>
     <ul>
       <li>Bulkheads give each dependency its own bounded pool so one stall can't starve the rest</li>
       <li>Token bucket allows bursts at a steady average; sliding windows fix the fixed-window boundary bug</li>
@@ -1354,7 +1436,7 @@ server {
   <h3 id="s4-1">4.1 Brokers: Kafka vs RabbitMQ</h3>
   <p>The two dominant models are the <strong>log</strong> (Kafka) and the <strong>queue</strong> (RabbitMQ).
   They are not interchangeable.</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th></th><th>Kafka (log)</th><th>RabbitMQ (queue/broker)</th></tr>
     <tr><td>Model</td><td>Append-only partitioned log; consumers track an offset</td><td>Messages routed to queues; removed when ack'd</td></tr>
     <tr><td>Retention</td><td>Time/size based — messages stay after being read (replayable)</td><td>Until consumed and acknowledged</td></tr>
@@ -1362,7 +1444,7 @@ server {
     <tr><td>Consumption</td><td>Pull; consumer groups split partitions</td><td>Push (or pull); competing consumers</td></tr>
     <tr><td>Throughput</td><td>Very high (sequential disk, batching)</td><td>High, but lower than Kafka</td></tr>
     <tr><td>Best for</td><td>Event streaming, replay, high fan-out, log of record</td><td>Task queues, complex routing, per-message TTL/priority</td></tr>
-  </table>
+  </table></div>
 
   <h4>Buffering &amp; load levelling</h4>
   <p>The first super-power of a queue is <strong>load levelling</strong>: it absorbs a spike. If a flash sale
@@ -1380,15 +1462,15 @@ server {
 
   <h3 id="s4-2">4.2 Delivery Guarantees</h3>
   <p>There are three possible guarantees, and the names describe exactly what they promise:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Guarantee</th><th>Promise</th><th>Failure mode</th></tr>
     <tr><td><strong>At-most-once</strong></td><td>Never delivered twice</td><td>May be <em>lost</em> (ack before processing)</td></tr>
     <tr><td><strong>At-least-once</strong></td><td>Never lost</td><td>May be <em>duplicated</em> (ack after processing, crash in between)</td></tr>
     <tr><td><strong>Exactly-once</strong></td><td>Never lost, never duplicated</td><td>Expensive; only within limited boundaries</td></tr>
-  </table>
+  </table></div>
 
   <div class="key-concept">
-    <h5>"Exactly-once" is mostly a lie — and that's fine</h5>
+    <h4>"Exactly-once" is mostly a lie — and that's fine</h4>
     <p>True end-to-end exactly-once delivery is impossible over an unreliable network (it reduces to the two generals problem). What systems actually provide is <strong>at-least-once delivery + idempotent processing = effectively-once</strong>. Kafka's "exactly-once semantics" works only <em>within Kafka</em> (transactional reads-process-writes between Kafka topics); the moment you touch an external database or API, you're back to at-least-once + idempotency. <strong>So the real engineering goal is: at-least-once delivery, and make the consumer idempotent.</strong></p>
   </div>
 
@@ -1408,13 +1490,13 @@ server {
   each with a <strong>compensating action</strong> that semantically undoes it. If step 4 fails, you run the
   compensations for steps 3, 2, 1 in reverse. There is no global lock and no isolation — instead you accept
   temporary inconsistency and design explicit "undo" logic.</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th></th><th>2PC</th><th>SAGA</th></tr>
     <tr><td>Consistency</td><td>Strong (atomic)</td><td>Eventual</td></tr>
     <tr><td>Locks</td><td>Held across the whole transaction</td><td>Only within each local step</td></tr>
     <tr><td>Availability</td><td>Blocks on any participant/coordinator failure</td><td>High; no global blocking</td></tr>
     <tr><td>Complexity</td><td>In the protocol</td><td>In your compensation logic</td></tr>
-  </table>
+  </table></div>
   <p>SAGAs come in two flavours: <strong>orchestration</strong> (a central coordinator tells each service what
   to do next — easier to reason about and monitor) and <strong>choreography</strong> (each service reacts to
   events and emits the next — more decoupled but harder to trace).</p>
@@ -1549,7 +1631,7 @@ func (c *Consumer) handle(ctx context.Context, msg Message) error {
 }</code></pre>
 
   <div class="key-concept">
-    <h5>Outbox + Inbox = end-to-end effectively-once</h5>
+    <h4>Outbox + Inbox = end-to-end effectively-once</h4>
     <p>The outbox guarantees the event is <em>never lost</em> on the producer side; the inbox guarantees it is <em>never applied twice</em> on the consumer side. Together, over an at-least-once broker, they deliver the "exactly-once" behaviour the business actually wants — without any distributed transaction. This pairing is the backbone of reliable event-driven systems.</p>
   </div>
 
@@ -1591,7 +1673,7 @@ func (c *Consumer) process(ctx context.Context, msg Message) {
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 4</h5>
+    <h4>Key Takeaways — Chapter 4</h4>
     <ul>
       <li>Kafka is a replayable log (offsets, partition order); RabbitMQ is a queue (ack-and-remove, rich routing)</li>
       <li>Queues level load by buffering spikes — at the cost of latency and a backlog to watch</li>
@@ -1627,13 +1709,13 @@ func (c *Consumer) process(ctx context.Context, msg Message) {
     <li><strong>Event-driven invalidation</strong> — the source of truth emits a change event (e.g. via the outbox / CDC of §4.4) and cache nodes invalidate on it. Scales to many cache instances and decouples writers from caches.</li>
   </ul>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Pattern</th><th>Read path</th><th>Write path</th><th>Note</th></tr>
     <tr><td>Cache-aside (lazy)</td><td>Miss → load DB → fill cache</td><td>Write DB, invalidate cache</td><td>Most common; cache only holds read data</td></tr>
     <tr><td>Read-through</td><td>Cache loads from DB on miss itself</td><td>—</td><td>Cache library owns the load logic</td></tr>
     <tr><td>Write-through</td><td>—</td><td>Write cache <em>and</em> DB synchronously</td><td>Cache always fresh; slower writes</td></tr>
     <tr><td>Write-behind</td><td>—</td><td>Write cache now, flush to DB async</td><td>Fast writes; risk of loss before flush</td></tr>
-  </table>
+  </table></div>
 
   <h3 id="s5-2">5.2 Cache Consistency</h3>
   <p>The naïve cache-aside write — "update the DB, then delete the cache key" — has a famous race. Consider a
@@ -1676,7 +1758,7 @@ func incrementCounter(ctx context.Context, rdb *redis.Client, key string) error 
 }</code></pre>
 
   <div class="key-concept">
-    <h5>Replication in the cache tier</h5>
+    <h4>Replication in the cache tier</h4>
     <p>Redis can replicate to read replicas and fail over via Sentinel or Cluster, but replication is <strong>asynchronous</strong>: a read replica may lag the primary, so a read-after-write against a replica can return the old value. And on failover, writes acknowledged by the primary but not yet replicated are <em>lost</em>. Treat the cache as best-effort, never as the source of truth — the database (Chapter 1) is.</p>
   </div>
 
@@ -1739,14 +1821,14 @@ func (c *Cache) Get(ctx context.Context, key string) ([]byte, error) {
   <h3 id="s5-5">5.5 Eviction Strategies</h3>
   <p>A cache has finite memory; when it's full, it must <strong>evict</strong> something to admit a new entry.
   The policy determines your hit rate.</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Policy</th><th>Evicts</th><th>Good when</th></tr>
     <tr><td><strong>LRU</strong> — Least Recently Used</td><td>The entry untouched longest</td><td>Recency predicts reuse (most workloads). The default.</td></tr>
     <tr><td><strong>LFU</strong> — Least Frequently Used</td><td>The entry accessed fewest times</td><td>A stable hot set; resists one-off scans polluting the cache</td></tr>
     <tr><td><strong>FIFO</strong> — First In First Out</td><td>The oldest inserted entry</td><td>Rarely ideal; ignores access pattern</td></tr>
     <tr><td><strong>MRU</strong> — Most Recently Used</td><td>The entry touched most recently</td><td>Looping scans over a dataset larger than the cache</td></tr>
     <tr><td><strong>Random</strong></td><td>A random entry</td><td>Cheap, no metadata; surprisingly decent, used by Redis (approx-LRU/LFU)</td></tr>
-  </table>
+  </table></div>
 
   <div class="warning">
     <strong>LRU's blind spot:</strong> a large sequential scan (a batch job touching millions of rows once) evicts your entire hot set even though those scanned entries will never be read again. LFU and "scan-resistant" variants (like the W-TinyLFU used in Caffeine) defend against this. Modern caches often blend recency and frequency rather than picking one.
@@ -1782,12 +1864,12 @@ func (c *LRU) Put(key string, val any) {
 }</code></pre>
 
   <div class="key-concept">
-    <h5>Metrics that tell you the cache is healthy</h5>
+    <h4>Metrics that tell you the cache is healthy</h4>
     <p>Watch <strong>hit ratio</strong> (a sudden drop signals an invalidation storm or avalanche), <strong>eviction rate</strong> (high → cache too small for the working set), <strong>origin load / miss latency</strong> (the thing the cache is supposed to protect), and <strong>key TTL distribution</strong> (clustered expiries → avalanche risk). A cache you can't observe is a cache that will surprise you (Chapter 6).</p>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 5</h5>
+    <h4>Key Takeaways — Chapter 5</h4>
     <ul>
       <li>TTL bounds staleness automatically; active/event invalidation is fresher but racy and must cover every write path</li>
       <li>On writes, <em>delete</em> the key rather than update it; use CAS/versioning for safe concurrent updates</li>
@@ -1816,12 +1898,12 @@ func (c *LRU) Put(key string, val any) {
   <h3 id="s6-1">6.1 Incident Management &amp; Observability</h3>
   <p>Detection rests on the <strong>three pillars of observability</strong>, and resilient teams use them in a
   deliberate order:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Pillar</th><th>Answers</th><th>Use for</th></tr>
     <tr><td><strong>Metrics</strong></td><td>"Is something wrong, and how bad?"</td><td>Dashboards, alerting, SLOs — cheap, aggregate</td></tr>
     <tr><td><strong>Traces</strong></td><td>"Where in the call graph is the latency/error?"</td><td>Localizing across services (distributed tracing)</td></tr>
     <tr><td><strong>Logs</strong></td><td>"What exactly happened to this request?"</td><td>Root-cause detail once you've localized</td></tr>
-  </table>
+  </table></div>
   <p>Metrics tell you <em>that</em> something broke; traces tell you <em>where</em>; logs tell you <em>why</em>.
   Alerting on metrics, drilling with traces, and confirming with logs is the fast path from page to fix.</p>
 
@@ -1833,7 +1915,7 @@ func (c *LRU) Put(key string, val any) {
   five engineers don't independently make five conflicting changes during an outage.</p>
 
   <div class="key-concept">
-    <h5>Business metrics are the real SLO</h5>
+    <h4>Business metrics are the real SLO</h4>
     <p>CPU and memory can look perfectly healthy while the business is on fire. The metrics that matter most are <strong>business-level</strong>: orders per minute, successful payments, login success rate, messages delivered. A drop in "checkouts per minute" detects a broken checkout that no infrastructure metric would reveal. Alert on the <em>symptom the user feels</em> (orders falling), then use technical metrics to find the cause.</p>
   </div>
 
@@ -1848,13 +1930,13 @@ func (c *LRU) Put(key string, val any) {
   <h3 id="s6-2">6.2 Monitoring Synchronous Calls</h3>
   <p>For request/response services, Google's <strong>Four Golden Signals</strong> are the canonical starting
   set:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Signal</th><th>What to watch</th><th>Why</th></tr>
     <tr><td><strong>Latency</strong></td><td>p50 / p95 / p99 / p99.9 — split success vs error latency</td><td>Tail latency is where users hurt; averages hide it</td></tr>
     <tr><td><strong>Traffic</strong></td><td>Requests/sec, by endpoint</td><td>Context for the other signals; detects spikes/drops</td></tr>
     <tr><td><strong>Errors</strong></td><td>Rate of 5xx, timeouts, by code</td><td>The most direct symptom; powers SLO burn alerts</td></tr>
     <tr><td><strong>Saturation</strong></td><td>CPU, memory, connection pools, queue depth</td><td>How close to the limit — predicts imminent failure</td></tr>
-  </table>
+  </table></div>
 
   <div class="tip">
     <strong>Always measure percentiles, never just the average.</strong> A mean latency of 50&nbsp;ms can hide a p99 of 5&nbsp;s — meaning 1% of users (often your biggest, most active ones) are having a terrible time. And <em>never average percentiles across instances</em> — p99 of p99s is mathematically meaningless. Aggregate the raw histograms.
@@ -1876,7 +1958,7 @@ func (c *LRU) Put(key string, val any) {
   partition. It's the number of messages waiting to be processed. A small, stable lag is healthy. A
   <em>steadily growing</em> lag means consumers can't keep up with producers — the backlog will grow without
   bound and processing latency with it. This is the async equivalent of saturation.</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Async metric</th><th>Signals</th></tr>
     <tr><td>Consumer lag (per partition)</td><td>Are we keeping up? Growing lag = under-provisioned or stuck</td></tr>
     <tr><td>Processing rate &amp; time</td><td>Throughput and per-message cost; a spike in time → a slow dependency</td></tr>
@@ -1884,7 +1966,7 @@ func (c *LRU) Put(key string, val any) {
     <tr><td>Consumer group state</td><td>Frequent <strong>rebalances</strong> stop all consumption; a stuck member blocks its partitions</td></tr>
     <tr><td>DLQ size / rate</td><td>Messages being abandoned — direct business-event loss</td></tr>
     <tr><td>End-to-end latency</td><td>produce-time → process-time; what the downstream actually experiences</td></tr>
-  </table>
+  </table></div>
 
   <div class="warning">
     <strong>Rebalancing storms.</strong> When a consumer joins, leaves, or is presumed dead (missed heartbeat), the group <em>rebalances</em> — and during the stop-the-world phase of a rebalance, the whole group pauses consumption. A consumer that's slow to process can miss its <code>max.poll.interval</code>, get kicked, trigger a rebalance, and make the lag worse — a feedback loop. Tune poll intervals and session timeouts to the real processing time.
@@ -1929,13 +2011,13 @@ func (c *LRU) Put(key string, val any) {
   <p>Sometimes automation isn't enough and you have to operate on the system by hand. For async systems, the
   most common manual interventions involve <strong>offsets and consumer groups</strong> — powerful, and
   dangerous if done carelessly.</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Situation</th><th>Manual intervention</th><th>Risk</th></tr>
     <tr><td>Poison message wedged a consumer (no DLQ)</td><td>Skip it: commit offset past the bad message</td><td>Skips a real event — record what you skipped</td></tr>
     <tr><td>A bug processed messages wrongly</td><td>Reset offsets back and reprocess</td><td>Re-delivers — <em>only safe if consumers are idempotent</em> (§4.5)</td></tr>
     <tr><td>Unrecoverable backlog after an outage</td><td>Scale consumers / add partitions; or skip to latest if data is disposable</td><td>Skipping to latest abandons the backlog</td></tr>
     <tr><td>Stuck/zombie consumer holding partitions</td><td>Force it out of the group; let rebalance reassign</td><td>Triggers a rebalance (brief pause, §6.3)</td></tr>
-  </table>
+  </table></div>
 
 <pre><code># Reset a consumer group to reprocess the last hour (idempotent consumers only!).
 # 1. STOP the consumer group first — you cannot reset offsets while it's active.
@@ -1968,12 +2050,12 @@ kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
   them surface the weak spots you most need to know about.</p>
 
   <div class="key-concept">
-    <h5>Closing the loop</h5>
+    <h4>Closing the loop</h4>
     <p>Resilience is a cycle, not a checklist. You <strong>design</strong> for failure (Chapters 1–5), you <strong>detect</strong> it fast (this chapter), you <strong>respond</strong> with practiced procedures, and you <strong>learn</strong> via blameless post-mortems that feed new safeguards back into the design. The systems that stay up aren't the ones that never fail — they're the ones that fail in small, contained, well-understood ways, and get a little harder to break after every incident.</p>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 6</h5>
+    <h4>Key Takeaways — Chapter 6</h4>
     <ul>
       <li>Metrics say <em>that</em> it broke, traces say <em>where</em>, logs say <em>why</em> — alert, drill, confirm</li>
       <li>Alert on business symptoms (orders/min), not just infra causes (CPU); a coordinator centralizes the response</li>
@@ -1984,6 +2066,8 @@ kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
     </ul>
   </div>
 </div>
+</main>
+
 <script>
 (function () {
 
@@ -1992,7 +2076,7 @@ kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
   function updateBar() {
     var scrolled = window.scrollY;
     var total = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
+    bar.style.transform = 'scaleX(' + (total > 0 ? scrolled / total : 0) + ')';
   }
   window.addEventListener('scroll', updateBar, { passive: true });
   updateBar();
@@ -2003,7 +2087,7 @@ kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
     btt.classList.toggle('visible', window.scrollY > 400);
   }, { passive: true });
   btt.addEventListener('click', function () {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.lnScroll });
   });
 
   // ── Mobile sidebar toggle ──
@@ -2086,7 +2170,7 @@ kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
       var sbScrollTop = sb.scrollTop;
       var sbH = sb.clientHeight;
       if (linkTop < sbScrollTop + 60 || linkTop > sbScrollTop + sbH - 80) {
-        sb.scrollTo({ top: linkTop - sbH / 2, behavior: 'smooth' });
+        sb.scrollTo({ top: linkTop - sbH / 2, behavior: window.lnScroll });
       }
     }
 
@@ -2190,9 +2274,11 @@ kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
   if (logo) {
     var btn = document.createElement('button');
     btn.id = 'theme-toggle';
+    btn.type = 'button';
     function label() {
       btn.textContent = isDark() ? '☀' : '☾';
       btn.title = isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-label', btn.title);
     }
     btn.addEventListener('click', function () {
       var next = isDark() ? 'light' : 'dark';
@@ -2213,6 +2299,70 @@ kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
     home.textContent = '← All courses';
     sidebar.insertBefore(home, logo);
   }
+
+  // ── Accessibility: names, states and focus ──
+  var chrome = document.getElementById('sidebar');
+  var menu = document.getElementById('nav-toggle');
+  var closer = document.getElementById('sidebar-close');
+  var content = document.getElementById('content');
+  if (logo) document.body.setAttribute('data-course', logo.querySelector('a').textContent);
+
+  // Chapter buttons announce open/closed; the section being read is the current link
+  function syncChapter(ch) {
+    ch.querySelector('.nav-ch-btn').setAttribute('aria-expanded', String(ch.classList.contains('open')));
+  }
+  function syncLink(a) {
+    if (a.classList.contains('active')) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+  // On phones the page behind the open menu is inert; closing hands focus back
+  var followedLink = false;
+  function syncMenu() {
+    var open = chrome.classList.contains('open');
+    menu.setAttribute('aria-expanded', String(open));
+    content.inert = open;
+    if (open) { followedLink = false; closer.focus(); }
+    else if (!followedLink) menu.focus({ preventScroll: true });
+  }
+  if (chrome && menu && closer && content) {
+    chrome.querySelectorAll('.nav-ch').forEach(syncChapter);
+    chrome.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-sections a')) followedLink = true;
+    }, true);
+    new MutationObserver(function (changes) {
+      changes.forEach(function (c) {
+        if (c.target === chrome) syncMenu();
+        else if (c.target.classList.contains('nav-ch')) syncChapter(c.target);
+        else if (c.target.matches('.nav-sections a')) syncLink(c.target);
+      });
+    }).observe(chrome, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && chrome.classList.contains('open')) closer.click();
+    });
+  }
+
+  // Announce a successful copy
+  var status = document.createElement('div');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  document.body.appendChild(status);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy-btn');
+    if (!b) return;
+    status.textContent = '';
+    setTimeout(function () { if (b.classList.contains('copied')) status.textContent = 'Code copied'; }, 200);
+  });
+
+  // Code is never translated; blocks that scroll sideways can be reached by keyboard
+  document.querySelectorAll('pre, .inline-code').forEach(function (el) { el.setAttribute('translate', 'no'); });
+  var scrollers = Array.prototype.filter.call(document.querySelectorAll('pre, .table-wrap'), function (el) {
+    return el.scrollWidth > el.clientWidth;
+  });
+  scrollers.forEach(function (el) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', el.tagName === 'PRE' ? 'Code example' : 'Table');
+  });
 
   // ── Remember the last section read, for "Continue at…" on the landing page ──
   var heads = document.querySelectorAll('h3[id^="s"]');

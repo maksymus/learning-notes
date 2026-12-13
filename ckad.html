@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080818">
 <title>CKAD — Certified Kubernetes Application Developer</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,7 +36,7 @@
   .warning { background: #fff8e1; border-left: 4px solid #f59e0b; padding: 14px 18px; margin: 16px 0; border-radius: 0 6px 6px 0; }
   .warning strong { color: #d97706; }
   .key-concept { background: #f5f0ff; border: 1px solid #c4b5fd; padding: 16px 20px; margin: 16px 0; border-radius: 8px; }
-  .key-concept h5 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .key-concept h4 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
   ul, ol { margin: 10px 0 16px 28px; }
   li { margin-bottom: 5px; }
   table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; }
@@ -199,11 +200,11 @@
   .section-num { font-family: 'Courier New', monospace; font-size: 0.68em; font-weight: 400; color: #aaa; letter-spacing: 0; margin-right: 7px; vertical-align: middle; }
 
   /* ── Key-concept icon ── */
-  .key-concept h5::before { content: "▸ "; color: #9b72ff; }
+  .key-concept h4::before { content: "▸ "; color: #9b72ff; }
 
   /* ── Chapter summary card ── */
   .chapter-summary { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 24px 28px; margin: 40px 0 0; }
-  .chapter-summary h5 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
+  .chapter-summary h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
   .chapter-summary ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
   .chapter-summary ul li { font-size: 13px; color: #c9d1d9; padding-left: 16px; position: relative; line-height: 1.5; }
   .chapter-summary ul li::before { content: "→"; position: absolute; left: 0; color: #00d2ff; font-size: 11px; top: 3px; }
@@ -231,6 +232,8 @@
 <script>
   // Apply the saved theme before first paint (shared key with every course page).
   try { var t = localStorage.getItem('ln-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  // Smooth scrolling, unless the reader asked for less motion
+  window.lnScroll = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 </script>
 <style>
   /* Inline code inside the dark Key Takeaways card */
@@ -267,12 +270,12 @@
     html:not([data-theme="light"]) .warning { background: #2a2110; }
     html:not([data-theme="light"]) .warning strong { color: #f5b942; }
     html:not([data-theme="light"]) .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html:not([data-theme="light"]) .key-concept h5 { color: #b49cff; }
+    html:not([data-theme="light"]) .key-concept h4 { color: #b49cff; }
     html:not([data-theme="light"]) td { border-bottom-color: #2a2d3a; }
     html:not([data-theme="light"]) tr:nth-child(even) { background: #151824; }
     html:not([data-theme="light"]) tbody tr:hover { background: #1c2030 !important; }
     html:not([data-theme="light"]) .section-break { border-top-color: #2a2d3a; }
-    html:not([data-theme="light"]) .section-num { color: #7a7d90; }
+    html:not([data-theme="light"]) .section-num { color: #9093a8; }
     html:not([data-theme="light"]) .chapter-summary { border: 1px solid #2a2d3a; }
   }
   @media screen {
@@ -289,36 +292,114 @@
     html[data-theme="dark"] .warning { background: #2a2110; }
     html[data-theme="dark"] .warning strong { color: #f5b942; }
     html[data-theme="dark"] .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html[data-theme="dark"] .key-concept h5 { color: #b49cff; }
+    html[data-theme="dark"] .key-concept h4 { color: #b49cff; }
     html[data-theme="dark"] td { border-bottom-color: #2a2d3a; }
     html[data-theme="dark"] tr:nth-child(even) { background: #151824; }
     html[data-theme="dark"] tbody tr:hover { background: #1c2030 !important; }
     html[data-theme="dark"] .section-break { border-top-color: #2a2d3a; }
-    html[data-theme="dark"] .section-num { color: #7a7d90; }
+    html[data-theme="dark"] .section-num { color: #9093a8; }
     html[data-theme="dark"] .chapter-summary { border: 1px solid #2a2d3a; }
+  }
+  /* ── Accessibility and interaction (Web Interface Guidelines) ── */
+  :root { color-scheme: light; }
+  @media screen and (prefers-color-scheme: dark) { html:not([data-theme="light"]) { color-scheme: dark; } }
+  @media screen { html[data-theme="dark"] { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; } }
+  a, button { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid #7b2ff7; outline-offset: 2px; }
+  #sidebar :focus-visible, #nav-toggle:focus-visible, #back-to-top:focus-visible, .code-wrap :focus-visible { outline-color: #00d2ff; }
+  #sidebar :focus-visible, .code-wrap pre:focus-visible { outline-offset: -2px; }
+  #skip-link { position: fixed; top: 8px; left: 8px; z-index: 3000; padding: 10px 16px; border-radius: 6px; background: #080818; color: #fff; transform: translateY(-200%); }
+  #skip-link:focus { transform: none; }
+  #content:focus { outline: none; }  /* only focused by the skip link */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  h3[id] { scroll-margin-top: 16px; }
+  #progress-bar { width: 100%; transform: scaleX(0); transform-origin: 0 50%; }
+  #sidebar { overscroll-behavior: contain; }
+  .table-wrap { overflow-x: auto; }
+  p, li, td { overflow-wrap: break-word; }
+  .key-concept h4, .chapter-summary h4 { margin-top: 0; }
+  html .chapter-summary h4, html[data-theme] .chapter-summary h4 { color: #8b949e; }
+
+  /* Collapsed sections and the hidden button must not take keyboard focus */
+  .nav-sections { display: none; max-height: none; }
+  .nav-ch.open .nav-sections { display: block; max-height: none; }
+  #back-to-top { visibility: hidden; }
+  #back-to-top.visible { visibility: visible; }
+
+  /* Contrast: WCAG AA (4.5:1) for small text */
+  .nav-sections li a { color: #9c9cb8; }
+  .nav-sections li a .sec-num, .nav-ch-arrow { color: #8686a6; }
+  #sidebar-close { color: #a0a0c0; }
+  #sidebar-close:hover { color: #fff; }
+  .cover .subtitle { color: #a0a0b8; }
+  .section-num { color: #6b6b80; }
+  .tip strong { color: #0062a8; }
+  .warning strong { color: #9a5200; }
+
+  @media screen and (max-width: 768px) {
+    /* Top bar: keeps the menu button off the text */
+    body { padding-top: calc(52px + env(safe-area-inset-top)); }
+    body::before { content: attr(data-course); position: fixed; inset: 0 0 auto 0; z-index: 900; box-sizing: border-box;
+      height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0 64px; line-height: 52px;
+      background: #080818; border-bottom: 1px solid rgba(255,255,255,0.1); color: #e0e0ff; font-size: 14px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #nav-toggle { z-index: 950; width: 44px; height: 44px; top: calc(4px + env(safe-area-inset-top)); left: 8px; border-color: transparent; }
+    h3[id], .chapter { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }
+    .chapter { scroll-margin-top: calc(52px + env(safe-area-inset-top)); }
+
+    /* Off-canvas sidebar: unfocusable while closed, finger-sized targets while open */
+    #sidebar { visibility: hidden; padding-top: env(safe-area-inset-top); transition: transform 0.25s ease, visibility 0s 0.25s; }
+    #sidebar.open { visibility: visible; transition: transform 0.25s ease; }
+    #home-link { padding: 14px 16px 8px; }
+    #theme-toggle, #sidebar-close { width: 44px; height: 44px; }
+    .nav-ch-btn { min-height: 44px; }
+    .nav-sections li a { padding-top: 11px; padding-bottom: 11px; }
+    .copy-btn { padding: 8px 14px; }
+    #back-to-top { width: 44px; height: 44px; line-height: 44px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+    /* Give the text the width of the screen */
+    .chapter, .toc { padding: 32px 20px; }
+    .chapter-header { margin: -32px -20px 28px; padding: 32px 20px; }
+    .chapter-header h2 { font-size: 28px; line-height: 1.25; }
+    .cover { padding: 40px 20px; }
+    .cover h1 { font-size: 44px; line-height: 1.15; }
+    .chapter-summary ul { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* Printing: content only, no navigation */
+  @media print {
+    body { padding: 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }  /* paper cannot scroll */
+    #skip-link, #progress-bar, #sidebar, #sidebar-overlay, #nav-toggle, #back-to-top, .copy-btn { display: none !important; }
   }
 </style>
 <!-- /ln-shared:head -->
 </head>
 <body>
+<a id="skip-link" href="#content">Skip to content</a>
 
 <div id="progress-bar"></div>
-<button id="back-to-top" title="Back to top">↑</button>
-<button id="nav-toggle" title="Open navigation">☰</button>
+<button id="back-to-top" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<button id="nav-toggle" type="button" title="Open navigation" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
 <div id="sidebar-overlay"></div>
 
-<nav id="sidebar">
+<nav id="sidebar" aria-label="Course contents">
   <div id="sidebar-logo">
-    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">CKAD</a>
-    <button id="sidebar-close" title="Close">×</button>
+    <a href="#">CKAD</a>
+    <button id="sidebar-close" type="button" title="Close navigation" aria-label="Close navigation">×</button>
   </div>
   <div id="sidebar-body">
 
     <div class="nav-ch open" id="nav-ch1">
-      <button class="nav-ch-btn" data-ch="ch1">
+      <button type="button" class="nav-ch-btn" data-ch="ch1">
         <span class="nav-ch-num">01</span>
         <span class="nav-ch-label">Design &amp; Build</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s1-1"><span class="sec-num">1.1</span>Container Images</a></li>
@@ -330,10 +411,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch2">
-      <button class="nav-ch-btn" data-ch="ch2">
+      <button type="button" class="nav-ch-btn" data-ch="ch2">
         <span class="nav-ch-num">02</span>
         <span class="nav-ch-label">Deployment</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s2-1"><span class="sec-num">2.1</span>Rolling Updates &amp; Rollbacks</a></li>
@@ -345,10 +426,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch3">
-      <button class="nav-ch-btn" data-ch="ch3">
+      <button type="button" class="nav-ch-btn" data-ch="ch3">
         <span class="nav-ch-num">03</span>
         <span class="nav-ch-label">Observability</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s3-1"><span class="sec-num">3.1</span>Probes</a></li>
@@ -359,10 +440,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch4">
-      <button class="nav-ch-btn" data-ch="ch4">
+      <button type="button" class="nav-ch-btn" data-ch="ch4">
         <span class="nav-ch-num">04</span>
         <span class="nav-ch-label">Config &amp; Security</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s4-1"><span class="sec-num">4.1</span>CRDs &amp; Operators</a></li>
@@ -376,10 +457,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch5">
-      <button class="nav-ch-btn" data-ch="ch5">
+      <button type="button" class="nav-ch-btn" data-ch="ch5">
         <span class="nav-ch-num">05</span>
         <span class="nav-ch-label">Services &amp; Networking</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s5-1"><span class="sec-num">5.1</span>Services</a></li>
@@ -391,10 +472,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch6">
-      <button class="nav-ch-btn" data-ch="ch6">
+      <button type="button" class="nav-ch-btn" data-ch="ch6">
         <span class="nav-ch-num">06</span>
         <span class="nav-ch-label">Exam Strategy</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s6-1"><span class="sec-num">6.1</span>The Exam Format</a></li>
@@ -408,6 +489,7 @@
   </div>
 </nav>
 
+<main id="content" tabindex="-1">
 <!-- COVER -->
 <div class="cover">
   <div>
@@ -530,7 +612,7 @@ podman push registry.example.com/team/myapp:v1
 podman run -d --name test -p 8080:8080 myapp:v1</code></pre>
 
   <div class="key-concept">
-    <h5>ENTRYPOINT/CMD vs command/args</h5>
+    <h4>ENTRYPOINT/CMD vs command/args</h4>
     <p>In a Pod spec, <span class="inline-code">command</span> <strong>overrides the image's ENTRYPOINT</strong> and
     <span class="inline-code">args</span> <strong>overrides CMD</strong>. Set only <span class="inline-code">args</span>
     and the image's entrypoint still runs with your arguments. On the command line,
@@ -539,12 +621,12 @@ podman run -d --name test -p 8080:8080 myapp:v1</code></pre>
   </div>
 
   <h4>Tags, digests and imagePullPolicy</h4>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Policy</th><th>Behaviour</th><th>Default when</th></tr>
     <tr><td><span class="inline-code">Always</span></td><td>Ask the registry every time a container starts (cheap if layers are cached)</td><td>Tag is <span class="inline-code">:latest</span> or omitted</td></tr>
     <tr><td><span class="inline-code">IfNotPresent</span></td><td>Pull only if the image isn't on the node</td><td>Any other tag or a digest</td></tr>
     <tr><td><span class="inline-code">Never</span></td><td>Use the local image or fail with <span class="inline-code">ErrImageNeverPull</span></td><td>Never a default</td></tr>
-  </table>
+  </table></div>
   <div class="tip">
     <strong>Production habit:</strong> pin by digest (<span class="inline-code">nginx@sha256:…</span>) or an immutable tag.
     A mutable tag means two Pods of the same Deployment can run different code.
@@ -575,7 +657,7 @@ spec:
   restartPolicy: Always        # Always | OnFailure | Never</code></pre>
 
   <h4>Choosing a controller</h4>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Resource</th><th>Use for</th><th>Key property</th></tr>
     <tr><td><strong>Deployment</strong></td><td>Stateless apps (web, APIs)</td><td>Manages ReplicaSets; rolling updates &amp; rollback</td></tr>
     <tr><td><strong>ReplicaSet</strong></td><td>Rarely directly</td><td>Keeps N identical Pods matching a selector</td></tr>
@@ -583,7 +665,7 @@ spec:
     <tr><td><strong>DaemonSet</strong></td><td>Node agents (log shippers, CNI, monitoring)</td><td>Exactly one Pod per (matching) node</td></tr>
     <tr><td><strong>Job</strong></td><td>Run-to-completion batch work</td><td>Retries until N successes</td></tr>
     <tr><td><strong>CronJob</strong></td><td>Scheduled batch work</td><td>Creates a Job on a cron schedule</td></tr>
-  </table>
+  </table></div>
 
 <pre data-lang="yaml"><code>apiVersion: apps/v1
 kind: Deployment
@@ -671,14 +753,14 @@ spec:
         image: perl:5.34
         command: ["perl", "-Mbignum=bpi", "-wle", "print bpi(2000)"]</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Field</th><th>Meaning</th></tr>
     <tr><td><span class="inline-code">completions</span></td><td>Successful Pods required (default 1)</td></tr>
     <tr><td><span class="inline-code">parallelism</span></td><td>Max concurrent Pods (default 1)</td></tr>
     <tr><td><span class="inline-code">backoffLimit</span></td><td>Retries before the Job is marked Failed (default 6, exponential delay)</td></tr>
     <tr><td><span class="inline-code">activeDeadlineSeconds</span></td><td>Job-wide deadline; takes precedence over backoffLimit</td></tr>
     <tr><td><span class="inline-code">completionMode: Indexed</span></td><td>Each Pod gets <span class="inline-code">JOB_COMPLETION_INDEX</span> 0..N-1 — for sharded work</td></tr>
-  </table>
+  </table></div>
 
 <pre data-lang="yaml"><code>apiVersion: batch/v1
 kind: CronJob
@@ -722,13 +804,13 @@ kubectl logs job/pi</code></pre>
   split a concern out of the main container without changing its code. Four patterns cover nearly every
   exam question:</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Pattern</th><th>What it does</th><th>Example</th></tr>
     <tr><td><strong>Init container</strong></td><td>Runs to completion <em>before</em> app containers start, in order</td><td>Wait for a DB, fetch config, run migrations</td></tr>
     <tr><td><strong>Sidecar</strong></td><td>Runs alongside the app for its whole life, extending it</td><td>Log shipper, proxy, file syncer</td></tr>
     <tr><td><strong>Ambassador</strong></td><td>Proxies the app's <em>outbound</em> connections</td><td>App talks to <span class="inline-code">localhost:6379</span>; ambassador routes to the right Redis</td></tr>
     <tr><td><strong>Adapter</strong></td><td>Transforms the app's <em>output</em> into a standard format</td><td>Convert custom logs/metrics to Prometheus format</td></tr>
-  </table>
+  </table></div>
 
 <pre data-lang="yaml"><code>apiVersion: v1
 kind: Pod
@@ -763,7 +845,7 @@ spec:
     emptyDir: {}</code></pre>
 
   <div class="key-concept">
-    <h5>Classic vs native sidecars</h5>
+    <h4>Classic vs native sidecars</h4>
     <p>The classic sidecar is just a second entry in <span class="inline-code">containers</span>. It works, but there's
     no ordering: it may start after the app, and in a Job it keeps the Pod alive forever after the main container
     exits. The <strong>native sidecar</strong> (an <span class="inline-code">initContainers</span> entry with
@@ -787,13 +869,13 @@ kubectl get pod app-with-helpers -o jsonpath='{.spec.containers[*].name}'</code>
   different lifecycle: tied to the Pod (<span class="inline-code">emptyDir</span>), to the node
   (<span class="inline-code">hostPath</span>), or independent of both (a PersistentVolume).</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Volume</th><th>Lifetime</th><th>Typical use</th></tr>
     <tr><td><span class="inline-code">emptyDir</span></td><td>Pod (survives container restarts)</td><td>Scratch space, sharing files between containers; <span class="inline-code">medium: Memory</span> for tmpfs</td></tr>
     <tr><td><span class="inline-code">hostPath</span></td><td>Node</td><td>Node agents reading <span class="inline-code">/var/log</span>; avoid for apps</td></tr>
     <tr><td><span class="inline-code">configMap</span> / <span class="inline-code">secret</span></td><td>Object</td><td>Config files (Chapter 4)</td></tr>
     <tr><td><span class="inline-code">persistentVolumeClaim</span></td><td>Independent</td><td>Databases, uploads — anything that must survive Pod deletion</td></tr>
-  </table>
+  </table></div>
 
   <h4>PV, PVC and StorageClass</h4>
   <p>The split is about roles: an admin (or a provisioner) supplies <strong>PersistentVolumes</strong>; a developer
@@ -841,13 +923,13 @@ spec:
     persistentVolumeClaim:
       claimName: data</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Access mode</th><th>Short</th><th>Meaning</th></tr>
     <tr><td>ReadWriteOnce</td><td>RWO</td><td>Read-write by a single <em>node</em> (several Pods on that node are OK)</td></tr>
     <tr><td>ReadOnlyMany</td><td>ROX</td><td>Read-only by many nodes</td></tr>
     <tr><td>ReadWriteMany</td><td>RWX</td><td>Read-write by many nodes (NFS, CephFS, EFS…)</td></tr>
     <tr><td>ReadWriteOncePod</td><td>RWOP</td><td>Read-write by a single <em>Pod</em></td></tr>
-  </table>
+  </table></div>
 
   <div class="warning">
     <strong>PVC stuck in Pending?</strong> <span class="inline-code">kubectl describe pvc</span> tells you why. Usual
@@ -856,7 +938,7 @@ spec:
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 1</h5>
+    <h4>Key Takeaways — Chapter 1</h4>
     <ul>
       <li><span class="inline-code">command</span> overrides ENTRYPOINT, <span class="inline-code">args</span> overrides CMD</li>
       <li>Build/tag/save images with docker or podman; <span class="inline-code">:latest</span> implies <span class="inline-code">Always</span></li>
@@ -900,11 +982,11 @@ spec:
   minReadySeconds: 10            # a new Pod must stay Ready 10s before it counts
   revisionHistoryLimit: 5        # old ReplicaSets kept for rollback</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Strategy</th><th>Behaviour</th><th>When</th></tr>
     <tr><td><strong>RollingUpdate</strong></td><td>Gradual replacement bounded by maxSurge / maxUnavailable (defaults 25% / 25%)</td><td>Default; zero-downtime if readiness probes are right</td></tr>
     <tr><td><strong>Recreate</strong></td><td>Kill all old Pods, then start new ones</td><td>App can't run two versions at once (schema locks, singleton)</td></tr>
-  </table>
+  </table></div>
 
 <pre><code># Trigger a rollout
 kubectl set image deployment/api api=myapp:v2
@@ -1048,7 +1130,7 @@ helm rollback web 1 -n web
 helm uninstall web -n web</code></pre>
 
   <div class="key-concept">
-    <h5>Values precedence</h5>
+    <h4>Values precedence</h4>
     <p>Lowest to highest: chart's <span class="inline-code">values.yaml</span> → each <span class="inline-code">-f file</span>
     in order → each <span class="inline-code">--set</span>. On <span class="inline-code">upgrade</span> without
     <span class="inline-code">--reuse-values</span>, values you set last time are <strong>reset</strong> to chart defaults
@@ -1119,7 +1201,7 @@ kubectl delete -k overlays/prod</code></pre>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 2</h5>
+    <h4>Key Takeaways — Chapter 2</h4>
     <ul>
       <li>Only template changes create a new ReplicaSet and a rollout</li>
       <li>maxSurge / maxUnavailable bound a RollingUpdate; Recreate has downtime</li>
@@ -1149,12 +1231,12 @@ kubectl delete -k overlays/prod</code></pre>
   with API deprecations, the maintenance chore that breaks manifests across upgrades.</p>
 
   <h3 id="s3-1">3.1 Probes</h3>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Probe</th><th>Question it answers</th><th>On failure</th></tr>
     <tr><td><strong>startup</strong></td><td>Has the app finished starting?</td><td>Container restarted after <span class="inline-code">failureThreshold × periodSeconds</span>; liveness/readiness are paused until it succeeds</td></tr>
     <tr><td><strong>liveness</strong></td><td>Is the process stuck beyond recovery?</td><td>Container is <strong>killed and restarted</strong></td></tr>
     <tr><td><strong>readiness</strong></td><td>Can it serve traffic right now?</td><td>Pod removed from Service endpoints (not restarted)</td></tr>
-  </table>
+  </table></div>
 
 <pre data-lang="yaml"><code>containers:
 - name: api
@@ -1190,14 +1272,14 @@ tcpSocket:
 grpc:
   port: 9090                            # standard gRPC health-checking protocol</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Field</th><th>Default</th><th>Meaning</th></tr>
     <tr><td><span class="inline-code">initialDelaySeconds</span></td><td>0</td><td>Wait before the first probe</td></tr>
     <tr><td><span class="inline-code">periodSeconds</span></td><td>10</td><td>How often to probe</td></tr>
     <tr><td><span class="inline-code">timeoutSeconds</span></td><td>1</td><td>Probe call timeout</td></tr>
     <tr><td><span class="inline-code">failureThreshold</span></td><td>3</td><td>Consecutive failures before acting</td></tr>
     <tr><td><span class="inline-code">successThreshold</span></td><td>1</td><td>Consecutive successes to recover (must be 1 for liveness/startup)</td></tr>
-  </table>
+  </table></div>
 
   <div class="warning">
     <strong>Liveness probes cause outages:</strong> a liveness probe that checks a downstream dependency (the database)
@@ -1237,7 +1319,7 @@ kubectl top node</code></pre>
   <p>Start from the status column of <span class="inline-code">kubectl get pods</span>; it tells you which phase failed
   and therefore where to look.</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Status</th><th>Meaning</th><th>Look at</th><th>Usual fix</th></tr>
     <tr><td><strong>Pending</strong></td><td>Not scheduled</td><td><span class="inline-code">describe</span> events: <em>Insufficient cpu</em>, taints, nodeSelector, unbound PVC</td><td>Lower requests, fix selector/tolerations, fix PVC</td></tr>
     <tr><td><strong>ContainerCreating</strong> (stuck)</td><td>Scheduled, can't start</td><td><span class="inline-code">describe</span>: missing ConfigMap/Secret, volume mount failure</td><td>Create the referenced object, fix the name</td></tr>
@@ -1246,7 +1328,7 @@ kubectl top node</code></pre>
     <tr><td><strong>OOMKilled</strong></td><td>Exceeded memory limit (exit 137)</td><td><span class="inline-code">describe</span> → Last State: Terminated, Reason: OOMKilled</td><td>Raise the memory limit or fix the leak</td></tr>
     <tr><td><strong>Running, 0/1 Ready</strong></td><td>Readiness failing</td><td><span class="inline-code">describe</span> → readiness probe events</td><td>Fix probe path/port or app</td></tr>
     <tr><td><strong>CreateContainerConfigError</strong></td><td>Bad env reference</td><td><span class="inline-code">describe</span>: key not found in ConfigMap/Secret</td><td>Fix key name or create it</td></tr>
-  </table>
+  </table></div>
 
 <pre><code># Get inside
 kubectl exec -it web -- sh
@@ -1269,7 +1351,7 @@ kubectl debug node/worker-1 -it --image=busybox:1.36          # host filesystem 
 kubectl get pod web -o jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}'</code></pre>
 
   <div class="key-concept">
-    <h5>Exit codes worth memorizing</h5>
+    <h4>Exit codes worth memorizing</h4>
     <p><strong>0</strong> — completed normally (in a Deployment that still restarts it!).
     <strong>1</strong> — generic app error. <strong>126/127</strong> — command not executable / not found (bad
     <span class="inline-code">command</span>). <strong>137</strong> = 128+9, SIGKILL — OOMKilled or failed liveness.
@@ -1300,14 +1382,14 @@ kubectl apply -f old.yaml
 # Rewrite a manifest to a newer version (kubectl-convert plugin)
 kubectl convert -f old-ingress.yaml --output-version networking.k8s.io/v1</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Kind</th><th>Removed version</th><th>Current version</th></tr>
     <tr><td>Deployment, DaemonSet, ReplicaSet</td><td>extensions/v1beta1, apps/v1beta2</td><td><span class="inline-code">apps/v1</span></td></tr>
     <tr><td>Ingress</td><td>extensions/v1beta1, networking.k8s.io/v1beta1</td><td><span class="inline-code">networking.k8s.io/v1</span></td></tr>
     <tr><td>CronJob</td><td>batch/v1beta1</td><td><span class="inline-code">batch/v1</span></td></tr>
     <tr><td>HorizontalPodAutoscaler</td><td>autoscaling/v2beta1, v2beta2</td><td><span class="inline-code">autoscaling/v2</span></td></tr>
     <tr><td>PodDisruptionBudget</td><td>policy/v1beta1</td><td><span class="inline-code">policy/v1</span></td></tr>
-  </table>
+  </table></div>
 
   <div class="warning">
     <strong>Not just the apiVersion line:</strong> migrating Ingress to <span class="inline-code">networking.k8s.io/v1</span>
@@ -1317,7 +1399,7 @@ kubectl convert -f old-ingress.yaml --output-version networking.k8s.io/v1</code>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 3</h5>
+    <h4>Key Takeaways — Chapter 3</h4>
     <ul>
       <li>Startup gates the others; liveness restarts; readiness removes from endpoints</li>
       <li>Never check dependencies in a liveness probe</li>
@@ -1400,13 +1482,13 @@ kubectl explain backup.spec    # works because of the schema</code></pre>
   <strong>authorization</strong> (may you do this — RBAC), and <strong>admission</strong> (is this object acceptable —
   §4.7). RBAC is additive: there are no deny rules, only permissions granted.</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Object</th><th>Scope</th><th>Purpose</th></tr>
     <tr><td><strong>Role</strong></td><td>Namespace</td><td>Set of verbs on resources within one namespace</td></tr>
     <tr><td><strong>ClusterRole</strong></td><td>Cluster</td><td>Same, for cluster-scoped resources (nodes, PVs) or reusable across namespaces</td></tr>
     <tr><td><strong>RoleBinding</strong></td><td>Namespace</td><td>Grants a Role <em>or ClusterRole</em> to subjects within one namespace</td></tr>
     <tr><td><strong>ClusterRoleBinding</strong></td><td>Cluster</td><td>Grants a ClusterRole in every namespace</td></tr>
-  </table>
+  </table></div>
 
 <pre data-lang="yaml"><code>apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -1512,12 +1594,12 @@ curl -sk -H "Authorization: Bearer $TOKEN" https://kubernetes.default.svc/api/v1
 <pre><code>kubectl set resources deployment/api -c api --requests=cpu=250m,memory=128Mi --limits=cpu=500m,memory=256Mi
 kubectl run web --image=nginx --dry-run=client -o yaml   # then add resources by hand</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>QoS class</th><th>Condition</th><th>Eviction order under pressure</th></tr>
     <tr><td><strong>Guaranteed</strong></td><td>Every container has requests = limits for both CPU and memory</td><td>Last</td></tr>
     <tr><td><strong>Burstable</strong></td><td>At least one request or limit set, not Guaranteed</td><td>Middle</td></tr>
     <tr><td><strong>BestEffort</strong></td><td>No requests or limits at all</td><td>First</td></tr>
-  </table>
+  </table></div>
 
   <h4>LimitRange: per-container defaults and bounds</h4>
 <pre data-lang="yaml"><code>apiVersion: v1
@@ -1634,7 +1716,7 @@ spec:
         path: db-password</code></pre>
 
   <div class="key-concept">
-    <h5>Env vars vs volumes on update</h5>
+    <h4>Env vars vs volumes on update</h4>
     <p>Environment variables are read <strong>once</strong>, at container start — editing the ConfigMap changes nothing until
     the Pod restarts (<span class="inline-code">kubectl rollout restart</span>). Volume-mounted ConfigMaps/Secrets are
     <strong>refreshed</strong> by the kubelet within about a minute — except when mounted with <span class="inline-code">subPath</span>,
@@ -1680,12 +1762,12 @@ spec:
   - name: tmp
     emptyDir: {}</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Field</th><th>Pod</th><th>Container</th></tr>
     <tr><td>runAsUser / runAsGroup / runAsNonRoot / seccompProfile</td><td>✓</td><td>✓</td></tr>
     <tr><td>fsGroup / supplementalGroups / sysctls</td><td>✓</td><td>—</td></tr>
     <tr><td>capabilities / privileged / allowPrivilegeEscalation / readOnlyRootFilesystem</td><td>—</td><td>✓</td></tr>
-  </table>
+  </table></div>
 
 <pre><code># Verify
 kubectl exec hardened -- id                       # uid=1000 gid=3000 groups=2000
@@ -1699,12 +1781,12 @@ kubectl exec hardened -- grep Cap /proc/1/status  # capability bitmasks</code></
   (injects the token). Clusters can add their own via validating/mutating webhooks (OPA Gatekeeper, Kyverno).</p>
 
   <p><strong>Pod Security Admission</strong> enforces the Pod Security Standards per namespace via labels:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Level</th><th>Allows</th></tr>
     <tr><td><span class="inline-code">privileged</span></td><td>Anything</td></tr>
     <tr><td><span class="inline-code">baseline</span></td><td>Blocks known escalations: privileged, hostNetwork/hostPID, hostPath, added dangerous capabilities</td></tr>
     <tr><td><span class="inline-code">restricted</span></td><td>Baseline + must run as non-root, drop ALL capabilities, no privilege escalation, seccomp RuntimeDefault</td></tr>
-  </table>
+  </table></div>
 <pre><code>kubectl label namespace prod \
   pod-security.kubernetes.io/enforce=restricted \
   pod-security.kubernetes.io/warn=restricted
@@ -1717,7 +1799,7 @@ kubectl exec hardened -- grep Cap /proc/1/status  # capability bitmasks</code></
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 4</h5>
+    <h4>Key Takeaways — Chapter 4</h4>
     <ul>
       <li>CRD = new kind in the API; operator = controller reconciling it</li>
       <li>Role/RoleBinding are namespaced; a RoleBinding can grant a ClusterRole</li>
@@ -1765,14 +1847,14 @@ spec:
     targetPort: 8080           # the container's port (number or named port)
     protocol: TCP</code></pre>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Type</th><th>Reachable from</th><th>Notes</th></tr>
     <tr><td><strong>ClusterIP</strong></td><td>Inside the cluster</td><td>Default; virtual IP + DNS name</td></tr>
     <tr><td><strong>NodePort</strong></td><td>Any node's IP on a high port (30000–32767)</td><td>Also gets a ClusterIP; set <span class="inline-code">nodePort</span> or let it be picked</td></tr>
     <tr><td><strong>LoadBalancer</strong></td><td>External cloud LB</td><td>Builds on NodePort; <span class="inline-code">EXTERNAL-IP</span> stays &lt;pending&gt; without a cloud controller</td></tr>
     <tr><td><strong>ExternalName</strong></td><td>—</td><td>DNS CNAME to an external host; no proxying, no selector</td></tr>
     <tr><td><strong>Headless</strong> (<span class="inline-code">clusterIP: None</span>)</td><td>Inside the cluster</td><td>No virtual IP; DNS returns Pod IPs directly — used by StatefulSets</td></tr>
-  </table>
+  </table></div>
 
 <pre><code># Generate Services imperatively
 kubectl expose deployment api --port=80 --target-port=8080                    # ClusterIP
@@ -1793,14 +1875,14 @@ kubectl get endpointslices -l kubernetes.io/service-name=api</code></pre>
   <p>CoreDNS gives every Service a name. From a Pod, short names resolve thanks to the search domains in
   <span class="inline-code">/etc/resolv.conf</span>.</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Name</th><th>Resolves from</th></tr>
     <tr><td><span class="inline-code">api</span></td><td>Same namespace only</td></tr>
     <tr><td><span class="inline-code">api.prod</span></td><td>Any namespace</td></tr>
     <tr><td><span class="inline-code">api.prod.svc.cluster.local</span></td><td>Anywhere in the cluster (FQDN)</td></tr>
     <tr><td><span class="inline-code">db-0.db-headless.prod.svc.cluster.local</span></td><td>A specific StatefulSet Pod via a headless Service</td></tr>
     <tr><td><span class="inline-code">10-244-1-7.prod.pod.cluster.local</span></td><td>A Pod by its dashed IP (rarely used)</td></tr>
-  </table>
+  </table></div>
 
 <pre><code>kubectl run dns-test --rm -it --image=busybox:1.36 --restart=Never -- nslookup api.prod
 kubectl run curl --rm -it --image=curlimages/curl --restart=Never -- curl -s http://api.prod/healthz
@@ -1856,7 +1938,7 @@ kubectl describe ingress shop      # backends + whether endpoints exist
 curl -H "Host: shop.example.com" http://&lt;node-ip&gt;:&lt;ingress-nodeport&gt;/api</code></pre>
 
   <div class="key-concept">
-    <h5>Prefix matching is by path element</h5>
+    <h4>Prefix matching is by path element</h4>
     <p><span class="inline-code">pathType: Prefix</span> with <span class="inline-code">/api</span> matches
     <span class="inline-code">/api</span>, <span class="inline-code">/api/</span> and <span class="inline-code">/api/v1</span> — but
     <em>not</em> <span class="inline-code">/apiv2</span>. When several paths match, the longest wins.
@@ -1988,7 +2070,7 @@ kubectl get pod -l app=api -o wide
 kubectl run t --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- -T 2 http://10.244.1.7:8080</code></pre>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 5</h5>
+    <h4>Key Takeaways — Chapter 5</h4>
     <ul>
       <li>Service = stable IP + DNS over Ready Pods matching a selector</li>
       <li>port is what clients dial; targetPort is what the container listens on</li>
@@ -2016,7 +2098,7 @@ kubectl run t --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- -T 2 ht
   ten seconds instead of two minutes, and never losing points to the wrong namespace or context.</p>
 
   <h3 id="s6-1">6.1 The Exam Format</h3>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Aspect</th><th>Detail</th></tr>
     <tr><td>Duration</td><td>2 hours, online and proctored</td></tr>
     <tr><td>Tasks</td><td>~15–20 performance-based tasks, each weighted (roughly 2–8%)</td></tr>
@@ -2024,7 +2106,7 @@ kubectl run t --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- -T 2 ht
     <tr><td>Environment</td><td>Remote desktop (Linux) with a terminal and a browser; several clusters — each task names the context to use</td></tr>
     <tr><td>Allowed docs</td><td>kubernetes.io/docs, kubernetes.io/blog, helm.sh/docs (one extra tab)</td></tr>
     <tr><td>Retakes</td><td>One free retake; two practice sessions on the killer.sh simulator are included</td></tr>
-  </table>
+  </table></div>
   <div class="tip">
     <strong>Always confirm with the current Candidate Handbook</strong> — the Linux Foundation adjusts duration, Kubernetes
     version and environment details over time. Practice on the same minor version the exam currently uses.
@@ -2064,7 +2146,7 @@ set number</code></pre>
   <p>Anything you can generate, generate. Pipe to a file with <span class="inline-code">$do &gt; file.yaml</span>, edit only what the
   generator can't express, then <span class="inline-code">k apply -f</span>.</p>
 
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Need</th><th>Command</th></tr>
     <tr><td>Pod</td><td><span class="inline-code">k run web --image=nginx --port=80 -l app=web --env=K=V $do</span></td></tr>
     <tr><td>Pod with command</td><td><span class="inline-code">k run b --image=busybox $do --command -- sh -c 'sleep 3600'</span></td></tr>
@@ -2079,7 +2161,7 @@ set number</code></pre>
     <tr><td>HPA</td><td><span class="inline-code">k autoscale deploy api --min=2 --max=5 --cpu-percent=80</span></td></tr>
     <tr><td>Change image / env / resources / SA</td><td><span class="inline-code">k set image|env|resources|serviceaccount deploy/api …</span></td></tr>
     <tr><td>Labels / annotations</td><td><span class="inline-code">k label pod web tier=fe</span> · <span class="inline-code">k label pod web tier-</span> (remove)</td></tr>
-  </table>
+  </table></div>
 
   <h4>No generator? Start from the closest one</h4>
   <ul>
@@ -2114,7 +2196,7 @@ k get pods --sort-by='.status.containerStatuses[0].restartCount'</code></pre>
 
   <h3 id="s6-5">6.5 Time Management &amp; Verification</h3>
   <div class="key-concept">
-    <h5>The per-task routine</h5>
+    <h4>The per-task routine</h4>
     <p><strong>1. Switch context</strong> — copy the <span class="inline-code">kubectl config use-context …</span> line from the task,
     every time. <strong>2. Note the namespace</strong> — add <span class="inline-code">-n</span> or set it with <span class="inline-code">kn</span>.
     <strong>3. Generate, edit, apply.</strong> <strong>4. Verify</strong> — get/describe the object, check the Pod is Running and Ready,
@@ -2145,7 +2227,7 @@ cat /opt/answer.txt</code></pre>
   </div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 6</h5>
+    <h4>Key Takeaways — Chapter 6</h4>
     <ul>
       <li>2 hours, ~15–20 weighted tasks, 66% to pass</li>
       <li>alias k, completion, $do, $now, kn — set up in the first minute</li>
@@ -2159,6 +2241,8 @@ cat /opt/answer.txt</code></pre>
   </div>
 </div>
 
+</main>
+
 <script>
 (function () {
 
@@ -2167,7 +2251,7 @@ cat /opt/answer.txt</code></pre>
   function updateBar() {
     var scrolled = window.scrollY;
     var total = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
+    bar.style.transform = 'scaleX(' + (total > 0 ? scrolled / total : 0) + ')';
   }
   window.addEventListener('scroll', updateBar, { passive: true });
   updateBar();
@@ -2178,7 +2262,7 @@ cat /opt/answer.txt</code></pre>
     btt.classList.toggle('visible', window.scrollY > 400);
   }, { passive: true });
   btt.addEventListener('click', function () {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.lnScroll });
   });
 
   // ── Mobile sidebar toggle ──
@@ -2261,7 +2345,7 @@ cat /opt/answer.txt</code></pre>
       var sbScrollTop = sb.scrollTop;
       var sbH = sb.clientHeight;
       if (linkTop < sbScrollTop + 60 || linkTop > sbScrollTop + sbH - 80) {
-        sb.scrollTo({ top: linkTop - sbH / 2, behavior: 'smooth' });
+        sb.scrollTo({ top: linkTop - sbH / 2, behavior: window.lnScroll });
       }
     }
 
@@ -2429,9 +2513,11 @@ cat /opt/answer.txt</code></pre>
   if (logo) {
     var btn = document.createElement('button');
     btn.id = 'theme-toggle';
+    btn.type = 'button';
     function label() {
       btn.textContent = isDark() ? '☀' : '☾';
       btn.title = isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-label', btn.title);
     }
     btn.addEventListener('click', function () {
       var next = isDark() ? 'light' : 'dark';
@@ -2452,6 +2538,70 @@ cat /opt/answer.txt</code></pre>
     home.textContent = '← All courses';
     sidebar.insertBefore(home, logo);
   }
+
+  // ── Accessibility: names, states and focus ──
+  var chrome = document.getElementById('sidebar');
+  var menu = document.getElementById('nav-toggle');
+  var closer = document.getElementById('sidebar-close');
+  var content = document.getElementById('content');
+  if (logo) document.body.setAttribute('data-course', logo.querySelector('a').textContent);
+
+  // Chapter buttons announce open/closed; the section being read is the current link
+  function syncChapter(ch) {
+    ch.querySelector('.nav-ch-btn').setAttribute('aria-expanded', String(ch.classList.contains('open')));
+  }
+  function syncLink(a) {
+    if (a.classList.contains('active')) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+  // On phones the page behind the open menu is inert; closing hands focus back
+  var followedLink = false;
+  function syncMenu() {
+    var open = chrome.classList.contains('open');
+    menu.setAttribute('aria-expanded', String(open));
+    content.inert = open;
+    if (open) { followedLink = false; closer.focus(); }
+    else if (!followedLink) menu.focus({ preventScroll: true });
+  }
+  if (chrome && menu && closer && content) {
+    chrome.querySelectorAll('.nav-ch').forEach(syncChapter);
+    chrome.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-sections a')) followedLink = true;
+    }, true);
+    new MutationObserver(function (changes) {
+      changes.forEach(function (c) {
+        if (c.target === chrome) syncMenu();
+        else if (c.target.classList.contains('nav-ch')) syncChapter(c.target);
+        else if (c.target.matches('.nav-sections a')) syncLink(c.target);
+      });
+    }).observe(chrome, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && chrome.classList.contains('open')) closer.click();
+    });
+  }
+
+  // Announce a successful copy
+  var status = document.createElement('div');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  document.body.appendChild(status);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy-btn');
+    if (!b) return;
+    status.textContent = '';
+    setTimeout(function () { if (b.classList.contains('copied')) status.textContent = 'Code copied'; }, 200);
+  });
+
+  // Code is never translated; blocks that scroll sideways can be reached by keyboard
+  document.querySelectorAll('pre, .inline-code').forEach(function (el) { el.setAttribute('translate', 'no'); });
+  var scrollers = Array.prototype.filter.call(document.querySelectorAll('pre, .table-wrap'), function (el) {
+    return el.scrollWidth > el.clientWidth;
+  });
+  scrollers.forEach(function (el) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', el.tagName === 'PRE' ? 'Code example' : 'Table');
+  });
 
   // ── Remember the last section read, for "Continue at…" on the landing page ──
   var heads = document.querySelectorAll('h3[id^="s"]');

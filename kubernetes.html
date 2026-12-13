@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080818">
 <title>Kubernetes from the Ground Up — Comprehensive Course</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,7 +36,7 @@
   .warning { background: #fff8e1; border-left: 4px solid #f59e0b; padding: 14px 18px; margin: 16px 0; border-radius: 0 6px 6px 0; }
   .warning strong { color: #d97706; }
   .key-concept { background: #f5f0ff; border: 1px solid #c4b5fd; padding: 16px 20px; margin: 16px 0; border-radius: 8px; }
-  .key-concept h5 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .key-concept h4 { color: #7b2ff7; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
   ul, ol { margin: 10px 0 16px 28px; }
   li { margin-bottom: 5px; }
   table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; }
@@ -169,11 +170,11 @@
   .section-num { font-family: 'Courier New', monospace; font-size: 0.68em; font-weight: 400; color: #aaa; letter-spacing: 0; margin-right: 7px; vertical-align: middle; }
 
   /* ── Key-concept icon ── */
-  .key-concept h5::before { content: "▸ "; color: #9b72ff; }
+  .key-concept h4::before { content: "▸ "; color: #9b72ff; }
 
   /* ── Chapter summary card ── */
   .chapter-summary { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 24px 28px; margin: 40px 0 0; }
-  .chapter-summary h5 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
+  .chapter-summary h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8b949e; margin-bottom: 16px; font-family: system-ui, sans-serif; }
   .chapter-summary ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
   .chapter-summary ul li { font-size: 13px; color: #c9d1d9; padding-left: 16px; position: relative; line-height: 1.5; }
   .chapter-summary ul li::before { content: "→"; position: absolute; left: 0; color: #00d2ff; font-size: 11px; top: 3px; }
@@ -352,26 +353,20 @@
   .toc > ol > li.toc-part { counter-increment: none; margin: 28px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #7b2ff7; }
   .toc > ol > li.toc-part::before { content: none; }
   .xref { color: #5b21b6; text-underline-offset: 2px; }
-  .table-wrap { overflow-x: auto; }
   .checks { list-style: none; margin-left: 4px; }
   .checks li::before { content: "☐"; margin-right: 9px; color: #7b2ff7; }
   .diagram { background: #0d1117; border-radius: 10px; padding: 16px; margin: 16px 0 24px; overflow-x: auto; }
   .diagram svg { display: block; width: 100%; min-width: 620px; height: auto; font-family: system-ui, sans-serif; }
   @media screen and (prefers-color-scheme: dark) { html:not([data-theme="light"]) .xref { color: #b49cff; } html:not([data-theme="light"]) .toc-part { color: #b49cff !important; } }
   @media screen { html[data-theme="dark"] .xref { color: #b49cff; } html[data-theme="dark"] .toc-part { color: #b49cff !important; } }
-  @media (max-width: 768px) {
-    .chapter, .toc { padding: 32px 20px; }
-    .chapter-header { margin: -32px -20px 28px; padding: 32px 20px; }
-    .chapter-header h2 { font-size: 28px; }
-    .cover { padding: 40px 20px; } .cover h1 { font-size: 44px; }
-    .chapter-summary ul { grid-template-columns: 1fr; }
-  }
 </style>
 <!-- ln-shared:head -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 x2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2300d2ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%237b2ff7%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230f1117%22/%3E%3Cpath d=%22M9 8v16h6M17 24V8l7 16V8%22 fill=%22none%22 stroke=%22url(%23g)%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <script>
   // Apply the saved theme before first paint (shared key with every course page).
   try { var t = localStorage.getItem('ln-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  // Smooth scrolling, unless the reader asked for less motion
+  window.lnScroll = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 </script>
 <style>
   /* Inline code inside the dark Key Takeaways card */
@@ -408,12 +403,12 @@
     html:not([data-theme="light"]) .warning { background: #2a2110; }
     html:not([data-theme="light"]) .warning strong { color: #f5b942; }
     html:not([data-theme="light"]) .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html:not([data-theme="light"]) .key-concept h5 { color: #b49cff; }
+    html:not([data-theme="light"]) .key-concept h4 { color: #b49cff; }
     html:not([data-theme="light"]) td { border-bottom-color: #2a2d3a; }
     html:not([data-theme="light"]) tr:nth-child(even) { background: #151824; }
     html:not([data-theme="light"]) tbody tr:hover { background: #1c2030 !important; }
     html:not([data-theme="light"]) .section-break { border-top-color: #2a2d3a; }
-    html:not([data-theme="light"]) .section-num { color: #7a7d90; }
+    html:not([data-theme="light"]) .section-num { color: #9093a8; }
     html:not([data-theme="light"]) .chapter-summary { border: 1px solid #2a2d3a; }
   }
   @media screen {
@@ -430,38 +425,116 @@
     html[data-theme="dark"] .warning { background: #2a2110; }
     html[data-theme="dark"] .warning strong { color: #f5b942; }
     html[data-theme="dark"] .key-concept { background: #1b1530; border-color: #3d2f6b; }
-    html[data-theme="dark"] .key-concept h5 { color: #b49cff; }
+    html[data-theme="dark"] .key-concept h4 { color: #b49cff; }
     html[data-theme="dark"] td { border-bottom-color: #2a2d3a; }
     html[data-theme="dark"] tr:nth-child(even) { background: #151824; }
     html[data-theme="dark"] tbody tr:hover { background: #1c2030 !important; }
     html[data-theme="dark"] .section-break { border-top-color: #2a2d3a; }
-    html[data-theme="dark"] .section-num { color: #7a7d90; }
+    html[data-theme="dark"] .section-num { color: #9093a8; }
     html[data-theme="dark"] .chapter-summary { border: 1px solid #2a2d3a; }
+  }
+  /* ── Accessibility and interaction (Web Interface Guidelines) ── */
+  :root { color-scheme: light; }
+  @media screen and (prefers-color-scheme: dark) { html:not([data-theme="light"]) { color-scheme: dark; } }
+  @media screen { html[data-theme="dark"] { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; } }
+  a, button { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid #7b2ff7; outline-offset: 2px; }
+  #sidebar :focus-visible, #nav-toggle:focus-visible, #back-to-top:focus-visible, .code-wrap :focus-visible { outline-color: #00d2ff; }
+  #sidebar :focus-visible, .code-wrap pre:focus-visible { outline-offset: -2px; }
+  #skip-link { position: fixed; top: 8px; left: 8px; z-index: 3000; padding: 10px 16px; border-radius: 6px; background: #080818; color: #fff; transform: translateY(-200%); }
+  #skip-link:focus { transform: none; }
+  #content:focus { outline: none; }  /* only focused by the skip link */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  h3[id] { scroll-margin-top: 16px; }
+  #progress-bar { width: 100%; transform: scaleX(0); transform-origin: 0 50%; }
+  #sidebar { overscroll-behavior: contain; }
+  .table-wrap { overflow-x: auto; }
+  p, li, td { overflow-wrap: break-word; }
+  .key-concept h4, .chapter-summary h4 { margin-top: 0; }
+  html .chapter-summary h4, html[data-theme] .chapter-summary h4 { color: #8b949e; }
+
+  /* Collapsed sections and the hidden button must not take keyboard focus */
+  .nav-sections { display: none; max-height: none; }
+  .nav-ch.open .nav-sections { display: block; max-height: none; }
+  #back-to-top { visibility: hidden; }
+  #back-to-top.visible { visibility: visible; }
+
+  /* Contrast: WCAG AA (4.5:1) for small text */
+  .nav-sections li a { color: #9c9cb8; }
+  .nav-sections li a .sec-num, .nav-ch-arrow { color: #8686a6; }
+  #sidebar-close { color: #a0a0c0; }
+  #sidebar-close:hover { color: #fff; }
+  .cover .subtitle { color: #a0a0b8; }
+  .section-num { color: #6b6b80; }
+  .tip strong { color: #0062a8; }
+  .warning strong { color: #9a5200; }
+
+  @media screen and (max-width: 768px) {
+    /* Top bar: keeps the menu button off the text */
+    body { padding-top: calc(52px + env(safe-area-inset-top)); }
+    body::before { content: attr(data-course); position: fixed; inset: 0 0 auto 0; z-index: 900; box-sizing: border-box;
+      height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0 64px; line-height: 52px;
+      background: #080818; border-bottom: 1px solid rgba(255,255,255,0.1); color: #e0e0ff; font-size: 14px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #nav-toggle { z-index: 950; width: 44px; height: 44px; top: calc(4px + env(safe-area-inset-top)); left: 8px; border-color: transparent; }
+    h3[id], .chapter { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }
+    .chapter { scroll-margin-top: calc(52px + env(safe-area-inset-top)); }
+
+    /* Off-canvas sidebar: unfocusable while closed, finger-sized targets while open */
+    #sidebar { visibility: hidden; padding-top: env(safe-area-inset-top); transition: transform 0.25s ease, visibility 0s 0.25s; }
+    #sidebar.open { visibility: visible; transition: transform 0.25s ease; }
+    #home-link { padding: 14px 16px 8px; }
+    #theme-toggle, #sidebar-close { width: 44px; height: 44px; }
+    .nav-ch-btn { min-height: 44px; }
+    .nav-sections li a { padding-top: 11px; padding-bottom: 11px; }
+    .copy-btn { padding: 8px 14px; }
+    #back-to-top { width: 44px; height: 44px; line-height: 44px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+    /* Give the text the width of the screen */
+    .chapter, .toc { padding: 32px 20px; }
+    .chapter-header { margin: -32px -20px 28px; padding: 32px 20px; }
+    .chapter-header h2 { font-size: 28px; line-height: 1.25; }
+    .cover { padding: 40px 20px; }
+    .cover h1 { font-size: 44px; line-height: 1.15; }
+    .chapter-summary ul { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* Printing: content only, no navigation */
+  @media print {
+    body { padding: 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }  /* paper cannot scroll */
+    #skip-link, #progress-bar, #sidebar, #sidebar-overlay, #nav-toggle, #back-to-top, .copy-btn { display: none !important; }
   }
 </style>
 <!-- /ln-shared:head -->
 </head>
 <body>
+<a id="skip-link" href="#content">Skip to content</a>
 
 <div id="progress-bar"></div>
-<button id="back-to-top" title="Back to top">↑</button>
-<button id="nav-toggle" title="Open navigation">☰</button>
+<button id="back-to-top" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<button id="nav-toggle" type="button" title="Open navigation" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
 <div id="sidebar-overlay"></div>
 
-<nav id="sidebar">
+<nav id="sidebar" aria-label="Course contents">
   <div id="sidebar-logo">
-    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Kubernetes</a>
-    <button id="sidebar-close" title="Close">×</button>
+    <a href="#">Kubernetes</a>
+    <button id="sidebar-close" type="button" title="Close navigation" aria-label="Close navigation">×</button>
   </div>
   <div id="sidebar-body">
 
     <div class="nav-part">Part I · Foundations</div>
 
     <div class="nav-ch open" id="nav-ch1">
-      <button class="nav-ch-btn" data-ch="ch1">
+      <button type="button" class="nav-ch-btn" data-ch="ch1">
         <span class="nav-ch-num">01</span>
         <span class="nav-ch-label">Linux</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s1-1"><span class="sec-num">1.1</span>Architecture and the filesystem</a></li>
@@ -475,10 +548,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch2">
-      <button class="nav-ch-btn" data-ch="ch2">
+      <button type="button" class="nav-ch-btn" data-ch="ch2">
         <span class="nav-ch-num">02</span>
         <span class="nav-ch-label">Networking Basics</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s2-1"><span class="sec-num">2.1</span>Models and addressing</a></li>
@@ -492,10 +565,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch3">
-      <button class="nav-ch-btn" data-ch="ch3">
+      <button type="button" class="nav-ch-btn" data-ch="ch3">
         <span class="nav-ch-num">03</span>
         <span class="nav-ch-label">Git &amp; Workflows</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s3-1"><span class="sec-num">3.1</span>Git fundamentals</a></li>
@@ -508,10 +581,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch4">
-      <button class="nav-ch-btn" data-ch="ch4">
+      <button type="button" class="nav-ch-btn" data-ch="ch4">
         <span class="nav-ch-num">04</span>
         <span class="nav-ch-label">Containers</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s4-1"><span class="sec-num">4.1</span>VMs versus containers</a></li>
@@ -524,10 +597,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch5">
-      <button class="nav-ch-btn" data-ch="ch5">
+      <button type="button" class="nav-ch-btn" data-ch="ch5">
         <span class="nav-ch-num">05</span>
         <span class="nav-ch-label">Docker</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s5-1"><span class="sec-num">5.1</span>Architecture and CLI</a></li>
@@ -544,10 +617,10 @@
     <div class="nav-part">Part II · Core Kubernetes</div>
 
     <div class="nav-ch" id="nav-ch6">
-      <button class="nav-ch-btn" data-ch="ch6">
+      <button type="button" class="nav-ch-btn" data-ch="ch6">
         <span class="nav-ch-num">06</span>
         <span class="nav-ch-label">Fundamentals</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s6-1"><span class="sec-num">6.1</span>Why Kubernetes?</a></li>
@@ -558,10 +631,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch7">
-      <button class="nav-ch-btn" data-ch="ch7">
+      <button type="button" class="nav-ch-btn" data-ch="ch7">
         <span class="nav-ch-num">07</span>
         <span class="nav-ch-label">Installation</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s7-1"><span class="sec-num">7.1</span>Local clusters</a></li>
@@ -573,10 +646,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch8">
-      <button class="nav-ch-btn" data-ch="ch8">
+      <button type="button" class="nav-ch-btn" data-ch="ch8">
         <span class="nav-ch-num">08</span>
         <span class="nav-ch-label">Core Objects</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s8-1"><span class="sec-num">8.1</span>Pods</a></li>
@@ -590,10 +663,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch9">
-      <button class="nav-ch-btn" data-ch="ch9">
+      <button type="button" class="nav-ch-btn" data-ch="ch9">
         <span class="nav-ch-num">09</span>
         <span class="nav-ch-label">Configuration</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s9-1"><span class="sec-num">9.1</span>YAML and manifests</a></li>
@@ -607,10 +680,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch10">
-      <button class="nav-ch-btn" data-ch="ch10">
+      <button type="button" class="nav-ch-btn" data-ch="ch10">
         <span class="nav-ch-num">10</span>
         <span class="nav-ch-label">Networking</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s10-1"><span class="sec-num">10.1</span>The network model</a></li>
@@ -625,10 +698,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch11">
-      <button class="nav-ch-btn" data-ch="ch11">
+      <button type="button" class="nav-ch-btn" data-ch="ch11">
         <span class="nav-ch-num">11</span>
         <span class="nav-ch-label">Storage</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s11-1"><span class="sec-num">11.1</span>Volumes</a></li>
@@ -642,10 +715,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch12">
-      <button class="nav-ch-btn" data-ch="ch12">
+      <button type="button" class="nav-ch-btn" data-ch="ch12">
         <span class="nav-ch-num">12</span>
         <span class="nav-ch-label">Scheduling</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s12-1"><span class="sec-num">12.1</span>How the scheduler decides</a></li>
@@ -661,10 +734,10 @@
     <div class="nav-part">Part III · Operating Kubernetes</div>
 
     <div class="nav-ch" id="nav-ch13">
-      <button class="nav-ch-btn" data-ch="ch13">
+      <button type="button" class="nav-ch-btn" data-ch="ch13">
         <span class="nav-ch-num">13</span>
         <span class="nav-ch-label">Security</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s13-1"><span class="sec-num">13.1</span>Authentication and authorization</a></li>
@@ -679,10 +752,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch14">
-      <button class="nav-ch-btn" data-ch="ch14">
+      <button type="button" class="nav-ch-btn" data-ch="ch14">
         <span class="nav-ch-num">14</span>
         <span class="nav-ch-label">Helm</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s14-1"><span class="sec-num">14.1</span>Architecture</a></li>
@@ -695,10 +768,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch15">
-      <button class="nav-ch-btn" data-ch="ch15">
+      <button type="button" class="nav-ch-btn" data-ch="ch15">
         <span class="nav-ch-num">15</span>
         <span class="nav-ch-label">Kustomize</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s15-1"><span class="sec-num">15.1</span>Base and overlays</a></li>
@@ -711,10 +784,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch16">
-      <button class="nav-ch-btn" data-ch="ch16">
+      <button type="button" class="nav-ch-btn" data-ch="ch16">
         <span class="nav-ch-num">16</span>
         <span class="nav-ch-label">CI/CD &amp; GitOps</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s16-1"><span class="sec-num">16.1</span>Continuous integration</a></li>
@@ -728,10 +801,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch17">
-      <button class="nav-ch-btn" data-ch="ch17">
+      <button type="button" class="nav-ch-btn" data-ch="ch17">
         <span class="nav-ch-num">17</span>
         <span class="nav-ch-label">Observability</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s17-1"><span class="sec-num">17.1</span>The usual stack</a></li>
@@ -744,10 +817,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch18">
-      <button class="nav-ch-btn" data-ch="ch18">
+      <button type="button" class="nav-ch-btn" data-ch="ch18">
         <span class="nav-ch-num">18</span>
         <span class="nav-ch-label">Troubleshooting</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s18-1"><span class="sec-num">18.1</span>The five core commands</a></li>
@@ -763,10 +836,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch19">
-      <button class="nav-ch-btn" data-ch="ch19">
+      <button type="button" class="nav-ch-btn" data-ch="ch19">
         <span class="nav-ch-num">19</span>
         <span class="nav-ch-label">HA &amp; Recovery</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s19-1"><span class="sec-num">19.1</span>Control plane redundancy</a></li>
@@ -782,10 +855,10 @@
     <div class="nav-part">Part IV · Platform Engineering</div>
 
     <div class="nav-ch" id="nav-ch20">
-      <button class="nav-ch-btn" data-ch="ch20">
+      <button type="button" class="nav-ch-btn" data-ch="ch20">
         <span class="nav-ch-num">20</span>
         <span class="nav-ch-label">Extending K8s</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s20-1"><span class="sec-num">20.1</span>Custom Resource Definitions</a></li>
@@ -799,10 +872,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch21">
-      <button class="nav-ch-btn" data-ch="ch21">
+      <button type="button" class="nav-ch-btn" data-ch="ch21">
         <span class="nav-ch-num">21</span>
         <span class="nav-ch-label">Service Mesh</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s21-1"><span class="sec-num">21.1</span>Data plane and control plane</a></li>
@@ -816,10 +889,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch22">
-      <button class="nav-ch-btn" data-ch="ch22">
+      <button type="button" class="nav-ch-btn" data-ch="ch22">
         <span class="nav-ch-num">22</span>
         <span class="nav-ch-label">Cloud-Native Design</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s22-1"><span class="sec-num">22.1</span>Cloud-native principles</a></li>
@@ -835,10 +908,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch23">
-      <button class="nav-ch-btn" data-ch="ch23">
+      <button type="button" class="nav-ch-btn" data-ch="ch23">
         <span class="nav-ch-num">23</span>
         <span class="nav-ch-label">AI &amp; ML</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s23-1"><span class="sec-num">23.1</span>GPUs in Kubernetes</a></li>
@@ -858,10 +931,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch24">
-      <button class="nav-ch-btn" data-ch="ch24">
+      <button type="button" class="nav-ch-btn" data-ch="ch24">
         <span class="nav-ch-num">24</span>
         <span class="nav-ch-label">Cost &amp; Performance</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s24-1"><span class="sec-num">24.1</span>Capacity planning and right-sizing</a></li>
@@ -875,10 +948,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch25">
-      <button class="nav-ch-btn" data-ch="ch25">
+      <button type="button" class="nav-ch-btn" data-ch="ch25">
         <span class="nav-ch-num">25</span>
         <span class="nav-ch-label">Projects</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s25-1"><span class="sec-num">25.1</span>Beginner</a></li>
@@ -889,10 +962,10 @@
     </div>
 
     <div class="nav-ch" id="nav-ch26">
-      <button class="nav-ch-btn" data-ch="ch26">
+      <button type="button" class="nav-ch-btn" data-ch="ch26">
         <span class="nav-ch-num">26</span>
         <span class="nav-ch-label">Career &amp; Certs</span>
-        <span class="nav-ch-arrow">›</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
       </button>
       <ul class="nav-sections">
         <li><a href="#s26-1"><span class="sec-num">26.1</span>Infrastructure as code</a></li>
@@ -910,6 +983,7 @@
   </div>
 </nav>
 
+<main id="content" tabindex="-1">
 <!-- COVER -->
 <div class="cover">
   <div>
@@ -1380,7 +1454,7 @@ ssh -L 8080:localhost:80 node-1             # local port 8080 reaches port 80 on
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 1</h5>
+    <h4>Key Takeaways — Chapter 1</h4>
     <ul>
       <li>A container is a Linux process, so node debugging is Linux debugging</li>
       <li>SIGTERM asks, SIGKILL forces; apps must handle SIGTERM</li>
@@ -1503,7 +1577,7 @@ tcpdump -i any port 53       # see the packets</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 2</h5>
+    <h4>Key Takeaways — Chapter 2</h4>
     <ul>
       <li>L4 balances connections; L7 routes HTTP requests</li>
       <li>A /N prefix holds 2^(32-N) addresses; plan the pod CIDR early</li>
@@ -1605,7 +1679,7 @@ git rebase --abort             # back out entirely</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 3</h5>
+    <h4>Key Takeaways — Chapter 3</h4>
     <ul>
       <li>Git is the source of truth for code and cluster state</li>
       <li>Branches are pointers; keep them short-lived</li>
@@ -1690,7 +1764,7 @@ cat /sys/fs/cgroup/demo/memory.events                   # oom_kill 1</code></pre
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 4</h5>
+    <h4>Key Takeaways — Chapter 4</h4>
     <ul>
       <li>Containers are processes with namespaces, cgroups and an image filesystem</li>
       <li>Namespaces limit what you see; cgroups limit what you use</li>
@@ -1848,7 +1922,7 @@ docker push you/app:1.0</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 5</h5>
+    <h4>Key Takeaways — Chapter 5</h4>
     <ul>
       <li>Multi-stage builds keep compilers and shells out of production images</li>
       <li>Copy dependency manifests before source to keep the cache warm</li>
@@ -1921,7 +1995,7 @@ docker push you/app:1.0</code></pre>
 
 <p>An error message usually tells you which stage refused you. <span class="inline-code">Unauthorized</span> is stage 1, <span class="inline-code">Forbidden</span> is stage 2, and <span class="inline-code">admission webhook "..." denied the request</span> is stage 3 or 5. Some admission rejections, such as an exceeded quota, also appear as <span class="inline-code">Forbidden</span>, so read the whole message.</p>
 
-<div class="key-concept"><h5>What still works when the control plane is down</h5><p>Running pods keep running, and Services keep routing, because kubelets and kube-proxy act on state they already hold. What stops is change: no scheduling, no scaling, no replacement of pods from failed nodes, and no <span class="inline-code">kubectl</span>.</p></div>
+<div class="key-concept"><h4>What still works when the control plane is down</h4><p>Running pods keep running, and Services keep routing, because kubelets and kube-proxy act on state they already hold. What stops is change: no scheduling, no scaling, no replacement of pods from failed nodes, and no <span class="inline-code">kubectl</span>.</p></div>
 
 <h3 id="s6-3">6.3 The reconciliation loop</h3>
 
@@ -1956,7 +2030,7 @@ docker push you/app:1.0</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 6</h5>
+    <h4>Key Takeaways — Chapter 6</h4>
     <ul>
       <li>You declare state; controllers work to make it true</li>
       <li>Only the API server talks to etcd</li>
@@ -2089,7 +2163,7 @@ export KUBECONFIG=~/.kube/config:~/.kube/eks.yaml   # merge files</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 7</h5>
+    <h4>Key Takeaways — Chapter 7</h4>
     <ul>
       <li>kind for daily work, kubeadm to learn, managed for production</li>
       <li>Nodes are NotReady until a CNI is installed</li>
@@ -2126,7 +2200,7 @@ spec:
       image: nginx:1.27-alpine
       ports: [{containerPort: 80}]</code></pre>
 
-<div class="key-concept"><h5>When to put two containers in one pod</h5><p>Ask whether they must run on the same machine and scale together. A web server and the process that refreshes its files: yes. A web server and its database: no, because you would scale and upgrade them separately.</p></div>
+<div class="key-concept"><h4>When to put two containers in one pod</h4><p>Ask whether they must run on the same machine and scale together. A web server and the process that refreshes its files: yes. A web server and its database: no, because you would scale and upgrade them separately.</p></div>
 
 <h3 id="s8-2">8.2 ReplicaSets and Deployments</h3>
 
@@ -2294,7 +2368,7 @@ kubectl annotate deployment web owner=team-a</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 8</h5>
+    <h4>Key Takeaways — Chapter 8</h4>
     <ul>
       <li>Pods are disposable; controllers replace them</li>
       <li>Template changes create a new ReplicaSet, which is what rollback uses</li>
@@ -2464,7 +2538,7 @@ livenessProbe:
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 9</h5>
+    <h4>Key Takeaways — Chapter 9</h4>
     <ul>
       <li>One image, many environments: configuration lives outside the image</li>
       <li>Env vars and subPath mounts never update in a running pod</li>
@@ -2680,7 +2754,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=web</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 10</h5>
+    <h4>Key Takeaways — Chapter 10</h4>
     <ul>
       <li>Every pod has its own IP, reachable without NAT</li>
       <li>A ClusterIP is a set of node rules, not a process</li>
@@ -2849,7 +2923,7 @@ spec:
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 11</h5>
+    <h4>Key Takeaways — Chapter 11</h4>
     <ul>
       <li>PVCs request storage; StorageClasses create it on demand</li>
       <li>Dynamic volumes default to Delete: removing the PVC removes the data</li>
@@ -3017,7 +3091,7 @@ spec:
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 12</h5>
+    <h4>Key Takeaways — Chapter 12</h4>
     <ul>
       <li>The scheduler filters nodes, scores the rest, then binds</li>
       <li>Use topology spread constraints to survive node and zone loss</li>
@@ -3094,7 +3168,7 @@ roleRef: {kind: Role, name: pod-reader, apiGroup: rbac.authorization.k8s.io}</co
 <tr><td><span class="inline-code">create nodes/proxy</span></td><td>Reaches the kubelet API and bypasses normal checks</td></tr>
 </tbody></table></div>
 
-<div class="key-concept"><h5>The namespace is the real boundary</h5><p>Anyone who can create pods in a namespace effectively has access to every Secret and ServiceAccount in it. Put workloads with different trust levels in different namespaces.</p></div>
+<div class="key-concept"><h4>The namespace is the real boundary</h4><p>Anyone who can create pods in a namespace effectively has access to every Secret and ServiceAccount in it. Put workloads with different trust levels in different namespaces.</p></div>
 
 <h3 id="s13-3">13.3 ServiceAccounts</h3>
 
@@ -3236,7 +3310,7 @@ cosign verify ghcr.io/you/app@sha256:&lt;digest&gt; \
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 13</h5>
+    <h4>Key Takeaways — Chapter 13</h4>
     <ul>
       <li>Authentication, authorization and admission are separate gates</li>
       <li>Creating pods in a namespace means access to its Secrets</li>
@@ -3263,7 +3337,7 @@ cosign verify ghcr.io/you/app@sha256:&lt;digest&gt; \
 
 <p>Helm is a client only; there is no in-cluster server. A <strong>release</strong> is one installed instance of a chart; Helm stores release history as Secrets in the release's namespace, which is what makes rollbacks possible.</p>
 
-<div class="key-concept"><h5>Helm 3 or Helm 4?</h5><p>Helm 4, released in November 2025, is the current major version. It works with most Helm 3 charts and releases, uses server-side apply for new installs, and renames some flags (<span class="inline-code">--force</span> is now <span class="inline-code">--force-replace</span>). Helm 3 gets security fixes only until February 2027. The commands in this chapter work in both unless noted.</p></div>
+<div class="key-concept"><h4>Helm 3 or Helm 4?</h4><p>Helm 4, released in November 2025, is the current major version. It works with most Helm 3 charts and releases, uses server-side apply for new installs, and renames some flags (<span class="inline-code">--force</span> is now <span class="inline-code">--force-replace</span>). Helm 3 gets security fixes only until February 2027. The commands in this chapter work in both unless noted.</p></div>
 
 <h3 id="s14-2">14.2 Using charts</h3>
 
@@ -3391,7 +3465,7 @@ spec:
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 14</h5>
+    <h4>Key Takeaways — Chapter 14</h4>
     <ul>
       <li>A release is an installed chart; its history makes rollback possible</li>
       <li>Keep all values in files and pass them on every upgrade</li>
@@ -3520,7 +3594,7 @@ components: [../../components/monitoring]</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 15</h5>
+    <h4>Key Takeaways — Chapter 15</h4>
     <ul>
       <li>A base plus small overlays; no templates</li>
       <li>Hash-suffixed ConfigMaps make config changes roll out</li>
@@ -3761,7 +3835,7 @@ spec:
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 16</h5>
+    <h4>Key Takeaways — Chapter 16</h4>
     <ul>
       <li>Build once, promote the same image by digest or SHA</li>
       <li>GitOps pulls from inside; CI needs no cluster credentials</li>
@@ -3902,7 +3976,7 @@ service:
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 17</h5>
+    <h4>Key Takeaways — Chapter 17</h4>
     <ul>
       <li>Metrics show that, traces show where, logs show why</li>
       <li>RED for services, USE for resources</li>
@@ -4049,7 +4123,7 @@ crictl ps; crictl logs &lt;id&gt;</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 18</h5>
+    <h4>Key Takeaways — Chapter 18</h4>
     <ul>
       <li>Status, events, logs, inside: always in that order</li>
       <li>logs --previous shows why the last container died</li>
@@ -4177,7 +4251,7 @@ etcdutl snapshot restore /backup/etcd-2026-12-13.db --data-dir /var/lib/etcd-res
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 19</h5>
+    <h4>Key Takeaways — Chapter 19</h4>
     <ul>
       <li>Run odd numbers of etcd members across three zones</li>
       <li>Spreading keeps you online; rescheduling only restores capacity</li>
@@ -4354,7 +4428,7 @@ kubectl get deploy web -o yaml --show-managed-fields</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 20</h5>
+    <h4>Key Takeaways — Chapter 20</h4>
     <ul>
       <li>CRDs add types; controllers make them do something</li>
       <li>Reconcile from current state, idempotently</li>
@@ -4481,7 +4555,7 @@ linkerd check; linkerd viz stat deploy -n shop</code></pre>
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 21</h5>
+    <h4>Key Takeaways — Chapter 21</h4>
     <ul>
       <li>A mesh moves encryption, routing and telemetry out of the app</li>
       <li>Sidecarless designs cut the per-pod overhead</li>
@@ -4618,7 +4692,7 @@ spec:
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 22</h5>
+    <h4>Key Takeaways — Chapter 22</h4>
     <ul>
       <li>Keep processes stateless and disposable</li>
       <li>Split services along business and team boundaries</li>
@@ -4911,7 +4985,7 @@ spec:
         requests: {cpu: "1", memory: 2Gi}
         limits: {memory: 2Gi}</code></pre>
 
-<div class="key-concept"><h5>A model is code plus data</h5><p>Reproducing a prediction needs four things: the code commit, the dataset version, the model version and the serving image digest. Record all four on every deployment. Without them, "why did it decide that in March?" has no answer.</p></div>
+<div class="key-concept"><h4>A model is code plus data</h4><p>Reproducing a prediction needs four things: the code commit, the dataset version, the model version and the serving image digest. Record all four on every deployment. Without them, "why did it decide that in March?" has no answer.</p></div>
 
 <h4>Watch quality, not just health</h4>
 
@@ -5107,7 +5181,7 @@ Example: a $3.00/hour GPU that can sustain 1,500 tokens/s
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 23</h5>
+    <h4>Key Takeaways — Chapter 23</h4>
     <ul>
       <li>GPUs are extended resources; taint the nodes that have them</li>
       <li>Queue and gang-schedule training; checkpoint often</li>
@@ -5207,7 +5281,7 @@ sum by (namespace) (kube_pod_container_resource_requests{resource="cpu"})
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 24</h5>
+    <h4>Key Takeaways — Chapter 24</h4>
     <ul>
       <li>Nodes fill by requests, not by usage</li>
       <li>Right-size from at least a week of data</li>
@@ -5287,7 +5361,7 @@ sum by (namespace) (kube_pod_container_resource_requests{resource="cpu"})
 </ol>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 25</h5>
+    <h4>Key Takeaways — Chapter 25</h4>
     <ul>
       <li>Finish small projects before starting big ones</li>
       <li>"Done" is a test you can show, not a feeling</li>
@@ -5437,7 +5511,7 @@ Consequences: 40 Ingress objects to convert; annotations need redesign;
 </tbody></table></div>
 
   <div class="chapter-summary">
-    <h5>Key Takeaways — Chapter 26</h5>
+    <h4>Key Takeaways — Chapter 26</h4>
     <ul>
       <li>Terraform up to the cluster, GitOps from there</li>
       <li>Write down decisions with the options you rejected</li>
@@ -5448,6 +5522,8 @@ Consequences: 40 Ingress objects to convert; annotations need redesign;
   </div>
 </div>
 
+</main>
+
 <script>
 (function () {
 
@@ -5456,7 +5532,7 @@ Consequences: 40 Ingress objects to convert; annotations need redesign;
   function updateBar() {
     var scrolled = window.scrollY;
     var total = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
+    bar.style.transform = 'scaleX(' + (total > 0 ? scrolled / total : 0) + ')';
   }
   window.addEventListener('scroll', updateBar, { passive: true });
   updateBar();
@@ -5467,7 +5543,7 @@ Consequences: 40 Ingress objects to convert; annotations need redesign;
     btt.classList.toggle('visible', window.scrollY > 400);
   }, { passive: true });
   btt.addEventListener('click', function () {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.lnScroll });
   });
 
   // ── Mobile sidebar toggle ──
@@ -5550,7 +5626,7 @@ Consequences: 40 Ingress objects to convert; annotations need redesign;
       var sbScrollTop = sb.scrollTop;
       var sbH = sb.clientHeight;
       if (linkTop < sbScrollTop + 60 || linkTop > sbScrollTop + sbH - 80) {
-        sb.scrollTo({ top: linkTop - sbH / 2, behavior: 'smooth' });
+        sb.scrollTo({ top: linkTop - sbH / 2, behavior: window.lnScroll });
       }
     }
 
@@ -5728,9 +5804,11 @@ Consequences: 40 Ingress objects to convert; annotations need redesign;
   if (logo) {
     var btn = document.createElement('button');
     btn.id = 'theme-toggle';
+    btn.type = 'button';
     function label() {
       btn.textContent = isDark() ? '☀' : '☾';
       btn.title = isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-label', btn.title);
     }
     btn.addEventListener('click', function () {
       var next = isDark() ? 'light' : 'dark';
@@ -5751,6 +5829,70 @@ Consequences: 40 Ingress objects to convert; annotations need redesign;
     home.textContent = '← All courses';
     sidebar.insertBefore(home, logo);
   }
+
+  // ── Accessibility: names, states and focus ──
+  var chrome = document.getElementById('sidebar');
+  var menu = document.getElementById('nav-toggle');
+  var closer = document.getElementById('sidebar-close');
+  var content = document.getElementById('content');
+  if (logo) document.body.setAttribute('data-course', logo.querySelector('a').textContent);
+
+  // Chapter buttons announce open/closed; the section being read is the current link
+  function syncChapter(ch) {
+    ch.querySelector('.nav-ch-btn').setAttribute('aria-expanded', String(ch.classList.contains('open')));
+  }
+  function syncLink(a) {
+    if (a.classList.contains('active')) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+  // On phones the page behind the open menu is inert; closing hands focus back
+  var followedLink = false;
+  function syncMenu() {
+    var open = chrome.classList.contains('open');
+    menu.setAttribute('aria-expanded', String(open));
+    content.inert = open;
+    if (open) { followedLink = false; closer.focus(); }
+    else if (!followedLink) menu.focus({ preventScroll: true });
+  }
+  if (chrome && menu && closer && content) {
+    chrome.querySelectorAll('.nav-ch').forEach(syncChapter);
+    chrome.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-sections a')) followedLink = true;
+    }, true);
+    new MutationObserver(function (changes) {
+      changes.forEach(function (c) {
+        if (c.target === chrome) syncMenu();
+        else if (c.target.classList.contains('nav-ch')) syncChapter(c.target);
+        else if (c.target.matches('.nav-sections a')) syncLink(c.target);
+      });
+    }).observe(chrome, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && chrome.classList.contains('open')) closer.click();
+    });
+  }
+
+  // Announce a successful copy
+  var status = document.createElement('div');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  document.body.appendChild(status);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy-btn');
+    if (!b) return;
+    status.textContent = '';
+    setTimeout(function () { if (b.classList.contains('copied')) status.textContent = 'Code copied'; }, 200);
+  });
+
+  // Code is never translated; blocks that scroll sideways can be reached by keyboard
+  document.querySelectorAll('pre, .inline-code').forEach(function (el) { el.setAttribute('translate', 'no'); });
+  var scrollers = Array.prototype.filter.call(document.querySelectorAll('pre, .table-wrap'), function (el) {
+    return el.scrollWidth > el.clientWidth;
+  });
+  scrollers.forEach(function (el) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', el.tagName === 'PRE' ? 'Code example' : 'Table');
+  });
 
   // ── Remember the last section read, for "Continue at…" on the landing page ──
   var heads = document.querySelectorAll('h3[id^="s"]');
