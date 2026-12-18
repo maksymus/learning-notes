@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080818">
+<title>AI Engineering: LLMs, LangChain, LangGraph and Vector Databases — Comprehensive Course</title>
+<style>
+  :root { --accent: #94a3b8; }  /* same as this course's card in index.html */
+</style>
+<!-- ln-shared:head -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230f1117%22/%3E%3Cpath d=%22M9 8v16h6M17 24V8l7 16V8%22 fill=%22none%22 stroke=%22%23f3f5f8%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<script>
+  // Apply the saved theme before first paint (shared key with every course page).
+  try { var t = localStorage.getItem('ln-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  // Smooth scrolling, unless the reader asked for less motion
+  window.lnScroll = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+</script>
+<style>
+  /* One stylesheet for every course. Each page only sets its own --accent.
+     light-dark() picks a value from color-scheme, which follows the OS unless the
+     reader used the toggle. Dark is screen only, so PDFs stay light. */
+  :root {
+    color-scheme: light;
+    --bg:      light-dark(#ffffff, #101319);
+    --side:    light-dark(#f6f7f9, #0c0f14);
+    --surface: light-dark(#f6f7f9, #171b23);
+    --border:  light-dark(#dce0e7, #2a303b);
+    --head:    light-dark(#141a24, #f3f5f8);
+    --text:    light-dark(#252d3a, #d5dbe4);
+    --muted:   light-dark(#4b5566, #b3bbc8);
+    --subtle:  light-dark(#5c6778, #929cac);
+    --ink:     light-dark(color-mix(in srgb, var(--accent) 48%, #0c1420), var(--accent));  /* accent as text */
+    --tint:    light-dark(color-mix(in srgb, var(--accent) 12%, #fff), color-mix(in srgb, var(--accent) 12%, #101319));
+    --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  @media screen and (prefers-color-scheme: dark) { html:not([data-theme="light"]) { color-scheme: dark; } }
+  @media screen { html[data-theme="dark"] { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; } }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font: 16px/1.65 system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: var(--text); background: var(--bg); padding-left: 272px; }
+  a, button { touch-action: manipulation; }
+  h1, h2, h3, h4 { color: var(--head); text-wrap: balance; letter-spacing: -0.02em; line-height: 1.25; }
+  p, li, td { overflow-wrap: break-word; }
+  p { margin-bottom: 16px; }
+  ul, ol { margin: 10px 0 18px 26px; }
+  li { margin-bottom: 6px; }
+  .chapter > p, .chapter > ul, .chapter > ol { max-width: 72ch; }
+  .xref { color: var(--ink); text-underline-offset: 3px; }
+
+  /* ── Cover ── */
+  .cover { page-break-after: always; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; text-align: center; padding: 60px; border-bottom: 1px solid var(--border); }
+  .cover h1 { font-size: 60px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 14px; }
+  .cover h2 { font-size: 22px; font-weight: 400; letter-spacing: -0.01em; color: var(--muted); }
+  .cover p { max-width: 54ch; margin: 0 auto 36px; color: var(--muted); }
+  .cover .subtitle { font-size: 15px; color: var(--subtle); border-top: 1px solid var(--border); padding-top: 24px; }
+  .cover-icon { width: 96px; height: 96px; margin: 36px auto; border-radius: 22px; display: grid; place-items: center; color: var(--ink); background: var(--tint); }
+  .cover-icon svg { width: 52px; height: 52px; }
+
+  /* ── Table of contents ── */
+  .toc { page-break-after: always; padding: 72px 60px; max-width: 900px; margin: 0 auto; }
+  .toc h2 { font-size: 32px; margin-bottom: 28px; }
+  .toc ol { list-style: none; counter-reset: toc-counter; margin-left: 0; }
+  .toc > ol > li { counter-increment: toc-counter; margin-bottom: 20px; }
+  .toc > ol > li::before { content: counter(toc-counter) "."; display: inline-block; min-width: 1.9em; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .toc > ol > li > a { font-size: 17px; font-weight: 600; color: var(--head); }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .toc ul { margin: 6px 0 0 3.1em; }
+  .toc ul li { margin-bottom: 3px; font-size: 15px; color: var(--muted); }
+  .toc > ol > li.toc-part { counter-increment: none; margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--ink); }
+  .toc > ol > li.toc-part::before { content: none; }
+
+  /* ── Chapters ── */
+  .chapter { page-break-before: always; padding: 72px 60px 40px; max-width: 900px; margin: 0 auto; }
+  .chapter-header { padding-bottom: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .chapter-header .chapter-num { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .chapter-header h2 { font-size: 38px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+  .weight { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--tint); padding: 3px 12px; border-radius: 999px; }
+  h3 { font-size: 25px; font-weight: 700; margin: 52px 0 14px; }
+  h4 { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; margin: 30px 0 10px; }
+  .section-num { font-weight: 500; color: var(--ink); margin-right: 10px; font-variant-numeric: tabular-nums; }
+  .section-break { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+  /* ── Code ── */
+  code { font-family: var(--mono); font-size: 14px; }
+  pre { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; overflow-x: auto; margin: 18px 0 26px; font-family: var(--mono); font-size: 14px; line-height: 1.6; }
+  .inline-code { font-family: var(--mono); font-size: 0.875em; color: var(--head); background: light-dark(#eceff3, #222834); padding: 2px 6px; border-radius: 5px; }
+  .code-wrap { position: relative; margin: 18px 0 26px; }
+  .code-wrap pre { margin: 0; border-radius: 0 0 10px 10px; border-top: 0; padding-top: 10px; }
+  .code-header { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-bottom: 0; border-radius: 10px 10px 0 0; padding: 8px 8px 0 20px; }
+  .lang-badge { font-size: 13px; color: var(--subtle); }
+  .copy-btn { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 6px; padding: 3px 12px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+  .copy-btn:hover { color: var(--head); border-color: var(--border); }
+  .copy-btn.copied { color: light-dark(#17692f, #56d364); }
+  .hl-comment, .go-comment { color: light-dark(#5f6b7a, #8f9aa8); font-style: italic; }
+  .hl-key { color: light-dark(#0a5c3b, #7ee787); }
+  .hl-str, .go-string { color: light-dark(#0a3f7a, #a5d6ff); }
+  .hl-cmd, .go-func { color: light-dark(#6a2bb8, #d2a8ff); }
+  .hl-cmd { font-weight: 600; }
+  .hl-flag, .go-type { color: light-dark(#8a3d00, #ffa657); }
+  .hl-kw, .go-keyword { color: light-dark(#b3202c, #ff7b72); }
+  .hl-num, .go-number { color: light-dark(#0750a4, #79c0ff); }
+
+  /* ── Callouts, tables, summary ── */
+  .tip, .warning, .key-concept { border-radius: 10px; padding: 16px 20px; margin: 20px 0 24px; }
+  .tip > :last-child, .warning > :last-child, .key-concept > :last-child { margin-bottom: 0; }
+  .tip { background: light-dark(#e9f2fc, #13222f); }
+  .tip strong:first-child { color: light-dark(#0b569c, #79bbff); }
+  .warning { background: light-dark(#fdf3dc, #2a2212); }
+  .warning strong:first-child { color: light-dark(#874a00, #f5b942); }
+  .key-concept { background: var(--tint); }
+  .key-concept h4 { margin: 0 0 8px; font-size: 17px; color: var(--ink); }
+  .table-wrap { overflow-x: auto; margin: 18px 0 26px; }
+  .table-wrap table { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0 26px; font-size: 15px; line-height: 1.5; }
+  th { text-align: left; font-weight: 600; color: var(--head); padding: 10px 16px 10px 0; border-bottom: 2px solid var(--border); }
+  td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .chapter-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin: 52px 0 0; }
+  .chapter-summary h4 { margin: 0 0 14px; }
+  .chapter-summary ul { margin: 0 0 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; }
+  .chapter-summary li { margin: 0; font-size: 15px; line-height: 1.5; }
+  .chapter-summary li::marker { color: var(--ink); }
+  .checks { list-style: none; margin-left: 4px; }
+  .checks li::before { content: "☐"; margin-right: 9px; color: var(--ink); }
+  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 18px 0 26px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 620px; height: auto; font-family: system-ui, sans-serif; }
+  .closing { page-break-before: always; padding: 72px 40px; text-align: center; border-top: 1px solid var(--border); }
+  .closing h2 { font-size: 30px; margin-bottom: 14px; }
+  .closing p { max-width: 56ch; margin: 0 auto 24px; color: var(--muted); }
+
+  /* ── Sidebar ── */
+  #progress-bar { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; z-index: 2000; pointer-events: none; }
+  #sidebar { position: fixed; inset: 0 auto 0 0; width: 272px; background: var(--side); border-right: 1px solid var(--border); overflow-y: auto; overscroll-behavior: contain; z-index: 1000; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  #home-link { display: block; padding: 18px 20px 0; font-size: 14px; color: var(--muted); text-decoration: none; }
+  #home-link:hover { color: var(--head); text-decoration: underline; text-underline-offset: 3px; }
+  #sidebar-logo { flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 8px 14px 14px 20px; border-bottom: 1px solid var(--border); }
+  #sidebar-logo a { flex: 1; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--head); text-decoration: none; }
+  #theme-toggle, #sidebar-close { width: 32px; height: 32px; flex-shrink: 0; background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; }
+  #theme-toggle:hover, #sidebar-close:hover { color: var(--head); border-color: var(--subtle); }
+  #sidebar-close { display: none; border-color: transparent; font-size: 22px; }
+  #sidebar-body { flex: 1; padding: 10px 10px 28px; }
+  .nav-part { padding: 20px 10px 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .nav-ch-btn { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; background: none; border: 0; border-radius: 8px; font: inherit; font-size: 14.5px; font-weight: 500; line-height: 1.4; text-align: left; color: var(--muted); cursor: pointer; }
+  .nav-ch-btn:hover, .nav-sections a:hover { color: var(--head); background: color-mix(in srgb, var(--head) 6%, transparent); }
+  .nav-ch-btn.active { color: var(--head); font-weight: 650; }
+  .nav-ch-num { min-width: 20px; font-size: 13px; color: var(--subtle); font-variant-numeric: tabular-nums; }
+  .nav-ch-btn.active .nav-ch-num { color: var(--ink); }
+  .nav-ch-label { flex: 1; }
+  .nav-ch-arrow { color: var(--subtle); transition: transform 0.2s; }
+  .nav-ch.open .nav-ch-arrow { transform: rotate(90deg); }
+  .nav-sections { display: none; list-style: none; margin: 0 0 8px; }  /* display:none keeps collapsed links out of the tab order */
+  .nav-ch.open .nav-sections { display: block; }
+  .nav-sections li { margin: 0; }
+  .nav-sections a { display: flex; gap: 8px; padding: 5px 10px; border-radius: 8px; font-size: 14px; line-height: 1.4; color: var(--muted); text-decoration: none; }
+  .nav-sections a.active { color: var(--ink); background: var(--tint); font-weight: 600; }
+  .nav-sections .sec-num { min-width: 34px; flex-shrink: 0; color: var(--subtle); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .nav-sections a.active .sec-num { color: inherit; }
+
+  /* ── Floating controls ── */
+  #nav-toggle { display: none; position: fixed; z-index: 950; left: 8px; top: calc(4px + env(safe-area-inset-top)); width: 44px; height: 44px; background: none; border: 0; border-radius: 8px; color: var(--head); font-size: 18px; cursor: pointer; }
+  #sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; }
+  #back-to-top { position: fixed; right: 28px; bottom: 28px; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.25s; z-index: 990; }
+  #back-to-top.visible { opacity: 1; visibility: visible; pointer-events: auto; }
+  #back-to-top:hover { color: var(--head); border-color: var(--subtle); }
+
+  /* ── Accessibility ── */
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #sidebar :focus-visible, .code-wrap pre:focus-visible { outline-offset: -2px; }
+  #content:focus { outline: none; }  /* only focused by the skip link */
+  #skip-link { position: fixed; top: 8px; left: 8px; z-index: 3000; padding: 10px 16px; border-radius: 8px; background: var(--head); color: var(--bg); transform: translateY(-200%); }
+  #skip-link:focus { transform: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h3[id] { scroll-margin-top: 24px; }
+
+  @media screen and (max-width: 768px) {
+    /* Top bar: keeps the menu button off the text */
+    body { padding: calc(52px + env(safe-area-inset-top)) 0 0; }
+    body::before { content: attr(data-course); position: fixed; inset: 0 0 auto 0; z-index: 900; box-sizing: border-box;
+      height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0 60px; line-height: 52px;
+      background: var(--bg); border-bottom: 1px solid var(--border); color: var(--head); font-size: 16px; font-weight: 650;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #nav-toggle { display: block; }
+    h3[id] { scroll-margin-top: calc(68px + env(safe-area-inset-top)); }
+    .chapter { scroll-margin-top: calc(52px + env(safe-area-inset-top)); }
+
+    /* Off-canvas sidebar: unfocusable while closed, finger-sized targets while open */
+    #sidebar { width: min(320px, 86vw); visibility: hidden; transform: translateX(-100%); padding-top: env(safe-area-inset-top); transition: transform 0.25s ease, visibility 0s 0.25s; }
+    #sidebar.open { visibility: visible; transform: none; transition: transform 0.25s ease; }
+    #sidebar-overlay.open, #sidebar-close { display: block; }
+    #home-link { padding: 16px 20px 10px; }
+    #theme-toggle, #sidebar-close { width: 44px; height: 44px; }
+    .nav-ch-btn { min-height: 44px; align-items: center; }
+    .nav-sections a { padding: 11px 10px; }
+    .copy-btn { padding: 8px 14px; }
+    #back-to-top { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+    .chapter, .toc { padding: 40px 20px 24px; }
+    .chapter-header h2 { font-size: 30px; }
+    h3 { font-size: 22px; margin-top: 44px; }
+    .cover { padding: 40px 20px; min-height: calc(100vh - 52px); }
+    .cover h1 { font-size: 42px; }
+    .cover h2 { font-size: 19px; }
+    .chapter-summary { padding: 20px; }
+    .chapter-summary ul { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* Printing: content only, no navigation */
+  @media print {
+    body { padding: 0; font-size: 14px; }
+    pre, code { font-size: 12px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }  /* paper cannot scroll */
+    h3, h4, .code-header { break-after: avoid; }
+    .chapter, .toc { padding: 24px 40px; }
+    #skip-link, #progress-bar, #sidebar, #sidebar-overlay, #nav-toggle, #back-to-top, .copy-btn { display: none !important; }
+  }
+</style>
+<!-- /ln-shared:head -->
+</head>
+<body>
+<a id="skip-link" href="#content">Skip to content</a>
+
+<div id="progress-bar"></div>
+<button id="back-to-top" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<button id="nav-toggle" type="button" title="Open navigation" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+<div id="sidebar-overlay"></div>
+
+<nav id="sidebar" aria-label="Course contents">
+  <div id="sidebar-logo">
+    <a href="#">AI Engineering</a>
+    <button id="sidebar-close" type="button" title="Close navigation" aria-label="Close navigation">×</button>
+  </div>
+  <div id="sidebar-body">
+
+    <div class="nav-part">Part I · Large Language Models</div>
+
+    <div class="nav-ch" id="nav-ch1">
+      <button type="button" class="nav-ch-btn" data-ch="ch1">
+        <span class="nav-ch-num">01</span>
+        <span class="nav-ch-label">LLM basics</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s1-1"><span class="sec-num">1.1</span>Next-token prediction</a></li>
+        <li><a href="#s1-2"><span class="sec-num">1.2</span>How large is "large"?</a></li>
+        <li><a href="#s1-3"><span class="sec-num">1.3</span>Pre-training and fine-tuning</a></li>
+        <li><a href="#s1-4"><span class="sec-num">1.4</span>General-purpose models and what they are used for</a></li>
+        <li><a href="#s1-5"><span class="sec-num">1.5</span>Tokens in practice</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch2">
+      <button type="button" class="nav-ch-btn" data-ch="ch2">
+        <span class="nav-ch-num">02</span>
+        <span class="nav-ch-label">Transformers</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s2-1"><span class="sec-num">2.1</span>Deep learning recap</a></li>
+        <li><a href="#s2-2"><span class="sec-num">2.2</span>The problem with RNNs</a></li>
+        <li><a href="#s2-3"><span class="sec-num">2.3</span>Attention is all you need</a></li>
+        <li><a href="#s2-4"><span class="sec-num">2.4</span>Input embeddings and positions</a></li>
+        <li><a href="#s2-5"><span class="sec-num">2.5</span>Multi-head attention and the feed-forward layer</a></li>
+        <li><a href="#s2-6"><span class="sec-num">2.6</span>Masked attention and the decoder</a></li>
+        <li><a href="#s2-7"><span class="sec-num">2.7</span>Predicting the output</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch3">
+      <button type="button" class="nav-ch-btn" data-ch="ch3">
+        <span class="nav-ch-num">03</span>
+        <span class="nav-ch-label">Hugging Face</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s3-1"><span class="sec-num">3.1</span>Pipelines</a></li>
+        <li><a href="#s3-2"><span class="sec-num">3.2</span>Tokenizers and special tokens</a></li>
+        <li><a href="#s3-3"><span class="sec-num">3.3</span>Models, PyTorch and saving</a></li>
+        <li><a href="#s3-4"><span class="sec-num">3.4</span>Question answering with BERT</a></li>
+        <li><a href="#s3-5"><span class="sec-num">3.5</span>Fine-tuning XLNet for text classification</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch4">
+      <button type="button" class="nav-ch-btn" data-ch="ch4">
+        <span class="nav-ch-num">04</span>
+        <span class="nav-ch-label">OpenAI API</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s4-1"><span class="sec-num">4.1</span>Setup and keys</a></li>
+        <li><a href="#s4-2"><span class="sec-num">4.2</span>Messages and roles</a></li>
+        <li><a href="#s4-3"><span class="sec-num">4.3</span>Temperature, max tokens and seed</a></li>
+        <li><a href="#s4-4"><span class="sec-num">4.4</span>Streaming</a></li>
+        <li><a href="#s4-5"><span class="sec-num">4.5</span>Tokens, models and prices</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-part">Part II · LangChain</div>
+
+    <div class="nav-ch" id="nav-ch5">
+      <button type="button" class="nav-ch-btn" data-ch="ch5">
+        <span class="nav-ch-num">05</span>
+        <span class="nav-ch-label">Model inputs</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s5-1"><span class="sec-num">5.1</span>Why a framework</a></li>
+        <li><a href="#s5-2"><span class="sec-num">5.2</span>ChatOpenAI</a></li>
+        <li><a href="#s5-3"><span class="sec-num">5.3</span>System, human and AI messages</a></li>
+        <li><a href="#s5-4"><span class="sec-num">5.4</span>Prompt templates and prompt values</a></li>
+        <li><a href="#s5-5"><span class="sec-num">5.5</span>Chat prompt templates</a></li>
+        <li><a href="#s5-6"><span class="sec-num">5.6</span>Few-shot chat prompts</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch6">
+      <button type="button" class="nav-ch-btn" data-ch="ch6">
+        <span class="nav-ch-num">06</span>
+        <span class="nav-ch-label">Output parsers</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s6-1"><span class="sec-num">6.1</span>The string output parser</a></li>
+        <li><a href="#s6-2"><span class="sec-num">6.2</span>The comma-separated list parser</a></li>
+        <li><a href="#s6-3"><span class="sec-num">6.3</span>Datetime, JSON and Pydantic parsers</a></li>
+        <li><a href="#s6-4"><span class="sec-num">6.4</span>Structured output with with_structured_output</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch7">
+      <button type="button" class="nav-ch-btn" data-ch="ch7">
+        <span class="nav-ch-num">07</span>
+        <span class="nav-ch-label">LCEL</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s7-1"><span class="sec-num">7.1</span>Piping a prompt, model and parser</a></li>
+        <li><a href="#s7-2"><span class="sec-num">7.2</span>Batching and streaming</a></li>
+        <li><a href="#s7-3"><span class="sec-num">7.3</span>Runnable, RunnableSequence and RunnablePassthrough</a></li>
+        <li><a href="#s7-4"><span class="sec-num">7.4</span>RunnableParallel</a></li>
+        <li><a href="#s7-5"><span class="sec-num">7.5</span>RunnableLambda and the @chain decorator</a></li>
+        <li><a href="#s7-6"><span class="sec-num">7.6</span>Inspecting chains</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch8">
+      <button type="button" class="nav-ch-btn" data-ch="ch8">
+        <span class="nav-ch-num">08</span>
+        <span class="nav-ch-label">RAG: indexing</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s8-1"><span class="sec-num">8.1</span>How RAG works</a></li>
+        <li><a href="#s8-2"><span class="sec-num">8.2</span>Loading documents</a></li>
+        <li><a href="#s8-3"><span class="sec-num">8.3</span>Splitting documents</a></li>
+        <li><a href="#s8-4"><span class="sec-num">8.4</span>Text embeddings</a></li>
+        <li><a href="#s8-5"><span class="sec-num">8.5</span>Storing vectors in Chroma</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch9">
+      <button type="button" class="nav-ch-btn" data-ch="ch9">
+        <span class="nav-ch-num">09</span>
+        <span class="nav-ch-label">RAG: answers</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s9-1"><span class="sec-num">9.1</span>Similarity search</a></li>
+        <li><a href="#s9-2"><span class="sec-num">9.2</span>Maximal marginal relevance</a></li>
+        <li><a href="#s9-3"><span class="sec-num">9.3</span>Retrievers</a></li>
+        <li><a href="#s9-4"><span class="sec-num">9.4</span>Stuffing documents into a prompt</a></li>
+        <li><a href="#s9-5"><span class="sec-num">9.5</span>Generating the answer</a></li>
+        <li><a href="#s9-6"><span class="sec-num">9.6</span>Making RAG reliable</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-part">Part III · LangGraph</div>
+
+    <div class="nav-ch" id="nav-ch10">
+      <button type="button" class="nav-ch-btn" data-ch="ch10">
+        <span class="nav-ch-num">10</span>
+        <span class="nav-ch-label">Graph basics</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s10-1"><span class="sec-num">10.1</span>Why graphs</a></li>
+        <li><a href="#s10-2"><span class="sec-num">10.2</span>A first graph</a></li>
+        <li><a href="#s10-3"><span class="sec-num">10.3</span>Conditional edges and loops</a></li>
+        <li><a href="#s10-4"><span class="sec-num">10.4</span>Seeing what the graph does</a></li>
+        <li><a href="#s10-5"><span class="sec-num">10.5</span>Problem: the state forgets</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch11">
+      <button type="button" class="nav-ch-btn" data-ch="ch11">
+        <span class="nav-ch-num">11</span>
+        <span class="nav-ch-label">Messages</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s11-1"><span class="sec-num">11.1</span>Reducers and Annotated</a></li>
+        <li><a href="#s11-2"><span class="sec-num">11.2</span>The MessagesState class</a></li>
+        <li><a href="#s11-3"><span class="sec-num">11.3</span>Removing messages</a></li>
+        <li><a href="#s11-4"><span class="sec-num">11.4</span>Trimming messages</a></li>
+        <li><a href="#s11-5"><span class="sec-num">11.5</span>Summarizing messages</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch12">
+      <button type="button" class="nav-ch-btn" data-ch="ch12">
+        <span class="nav-ch-num">12</span>
+        <span class="nav-ch-label">Persistence</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s12-1"><span class="sec-num">12.1</span>Checkpointers and threads</a></li>
+        <li><a href="#s12-2"><span class="sec-num">12.2</span>The StateSnapshot</a></li>
+        <li><a href="#s12-3"><span class="sec-num">12.3</span>Saving to SQLite</a></li>
+        <li><a href="#s12-4"><span class="sec-num">12.4</span>Short-term and long-term memory</a></li>
+        <li><a href="#s12-5"><span class="sec-num">12.5</span>Human-in-the-loop with interrupt</a></li>
+        <li><a href="#s12-6"><span class="sec-num">12.6</span>From chatbot to agent</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-part">Part IV · Vector Databases</div>
+
+    <div class="nav-ch" id="nav-ch13">
+      <button type="button" class="nav-ch-btn" data-ch="ch13">
+        <span class="nav-ch-num">13</span>
+        <span class="nav-ch-label">Vector spaces</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s13-1"><span class="sec-num">13.1</span>SQL, NoSQL and vector databases</a></li>
+        <li><a href="#s13-2"><span class="sec-num">13.2</span>Vector spaces and high-dimensional data</a></li>
+        <li><a href="#s13-3"><span class="sec-num">13.3</span>Distance metrics</a></li>
+        <li><a href="#s13-4"><span class="sec-num">13.4</span>Approximate nearest-neighbour indexes</a></li>
+        <li><a href="#s13-5"><span class="sec-num">13.5</span>Choosing a vector database</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch14">
+      <button type="button" class="nav-ch-btn" data-ch="ch14">
+        <span class="nav-ch-num">14</span>
+        <span class="nav-ch-label">Pinecone</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s14-1"><span class="sec-num">14.1</span>Account, API key and connecting</a></li>
+        <li><a href="#s14-2"><span class="sec-num">14.2</span>Creating and deleting an index</a></li>
+        <li><a href="#s14-3"><span class="sec-num">14.3</span>Upserting vectors</a></li>
+        <li><a href="#s14-4"><span class="sec-num">14.4</span>Embedding and upserting a real dataset</a></li>
+        <li><a href="#s14-5"><span class="sec-num">14.5</span>Querying and filtering</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-ch" id="nav-ch15">
+      <button type="button" class="nav-ch-btn" data-ch="ch15">
+        <span class="nav-ch-num">15</span>
+        <span class="nav-ch-label">Semantic search</span>
+        <span class="nav-ch-arrow" aria-hidden="true">›</span>
+      </button>
+      <ul class="nav-sections">
+        <li><a href="#s15-1"><span class="sec-num">15.1</span>The problem and the data</a></li>
+        <li><a href="#s15-2"><span class="sec-num">15.2</span>Preprocessing and embedding</a></li>
+        <li><a href="#s15-3"><span class="sec-num">15.3</span>Querying, and checking the results</a></li>
+        <li><a href="#s15-4"><span class="sec-num">15.4</span>Updating the index and searching sections</a></li>
+        <li><a href="#s15-5"><span class="sec-num">15.5</span>Choosing the embedding model</a></li>
+        <li><a href="#s15-6"><span class="sec-num">15.6</span>Beyond text search</a></li>
+      </ul>
+    </div>
+
+  </div>
+</nav>
+
+<main id="content" tabindex="-1">
+<!-- COVER -->
+<div class="cover">
+  <div>
+    <h1>AI Engineering</h1>
+    <h2>LLMs, LangChain, LangGraph and Vector Databases</h2>
+    <div class="cover-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg></div>
+    <p>
+      From attention and tokens to retrieval pipelines, stateful agents and vector search:
+      how large language models work and how to build reliable applications on top of them in Python.
+    </p>
+    <div class="subtitle">
+      15 Chapters · Runnable Examples · Four Parts
+    </div>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li class="toc-part">Part I — Large Language Models</li>
+    <li><a href="#ch1">What large language models are</a>
+      <ul>
+        <li>Next-token prediction</li>
+        <li>How large is "large"?</li>
+        <li>Pre-training and fine-tuning</li>
+        <li>General-purpose models and what they are used for</li>
+        <li>Tokens in practice</li>
+      </ul>
+    </li>
+    <li><a href="#ch2">The transformer architecture</a>
+      <ul>
+        <li>Deep learning recap</li>
+        <li>The problem with RNNs</li>
+        <li>Attention is all you need</li>
+        <li>Input embeddings and positions</li>
+        <li>Multi-head attention and the feed-forward layer</li>
+        <li>Masked attention and the decoder</li>
+        <li>Predicting the output</li>
+      </ul>
+    </li>
+    <li><a href="#ch3">Hugging Face Transformers: BERT and XLNet</a>
+      <ul>
+        <li>Pipelines</li>
+        <li>Tokenizers and special tokens</li>
+        <li>Models, PyTorch and saving</li>
+        <li>Question answering with BERT</li>
+        <li>Fine-tuning XLNet for text classification</li>
+      </ul>
+    </li>
+    <li><a href="#ch4">Working with the OpenAI API</a>
+      <ul>
+        <li>Setup and keys</li>
+        <li>Messages and roles</li>
+        <li>Temperature, max tokens and seed</li>
+        <li>Streaming</li>
+        <li>Tokens, models and prices</li>
+      </ul>
+    </li>
+    <li class="toc-part">Part II — LangChain</li>
+    <li><a href="#ch5">LangChain model inputs</a>
+      <ul>
+        <li>Why a framework</li>
+        <li>ChatOpenAI</li>
+        <li>System, human and AI messages</li>
+        <li>Prompt templates and prompt values</li>
+        <li>Chat prompt templates</li>
+        <li>Few-shot chat prompts</li>
+      </ul>
+    </li>
+    <li><a href="#ch6">Output parsers and structured output</a>
+      <ul>
+        <li>The string output parser</li>
+        <li>The comma-separated list parser</li>
+        <li>Datetime, JSON and Pydantic parsers</li>
+        <li>Structured output with with_structured_output</li>
+      </ul>
+    </li>
+    <li><a href="#ch7">LangChain Expression Language (LCEL)</a>
+      <ul>
+        <li>Piping a prompt, model and parser</li>
+        <li>Batching and streaming</li>
+        <li>Runnable, RunnableSequence and RunnablePassthrough</li>
+        <li>RunnableParallel</li>
+        <li>RunnableLambda and the @chain decorator</li>
+        <li>Inspecting chains</li>
+      </ul>
+    </li>
+    <li><a href="#ch8">Retrieval-augmented generation: indexing</a>
+      <ul>
+        <li>How RAG works</li>
+        <li>Loading documents</li>
+        <li>Splitting documents</li>
+        <li>Text embeddings</li>
+        <li>Storing vectors in Chroma</li>
+      </ul>
+    </li>
+    <li><a href="#ch9">Retrieval-augmented generation: retrieval and generation</a>
+      <ul>
+        <li>Similarity search</li>
+        <li>Maximal marginal relevance</li>
+        <li>Retrievers</li>
+        <li>Stuffing documents into a prompt</li>
+        <li>Generating the answer</li>
+        <li>Making RAG reliable</li>
+      </ul>
+    </li>
+    <li class="toc-part">Part III — LangGraph</li>
+    <li><a href="#ch10">LangGraph: states, nodes and edges</a>
+      <ul>
+        <li>Why graphs</li>
+        <li>A first graph</li>
+        <li>Conditional edges and loops</li>
+        <li>Seeing what the graph does</li>
+        <li>Problem: the state forgets</li>
+      </ul>
+    </li>
+    <li><a href="#ch11">Managing messages</a>
+      <ul>
+        <li>Reducers and Annotated</li>
+        <li>The MessagesState class</li>
+        <li>Removing messages</li>
+        <li>Trimming messages</li>
+        <li>Summarizing messages</li>
+      </ul>
+    </li>
+    <li><a href="#ch12">Persistence, memory and human-in-the-loop</a>
+      <ul>
+        <li>Checkpointers and threads</li>
+        <li>The StateSnapshot</li>
+        <li>Saving to SQLite</li>
+        <li>Short-term and long-term memory</li>
+        <li>Human-in-the-loop with interrupt</li>
+        <li>From chatbot to agent</li>
+      </ul>
+    </li>
+    <li class="toc-part">Part IV — Vector Databases</li>
+    <li><a href="#ch13">Vector spaces and vector databases</a>
+      <ul>
+        <li>SQL, NoSQL and vector databases</li>
+        <li>Vector spaces and high-dimensional data</li>
+        <li>Distance metrics</li>
+        <li>Approximate nearest-neighbour indexes</li>
+        <li>Choosing a vector database</li>
+      </ul>
+    </li>
+    <li><a href="#ch14">Pinecone</a>
+      <ul>
+        <li>Account, API key and connecting</li>
+        <li>Creating and deleting an index</li>
+        <li>Upserting vectors</li>
+        <li>Embedding and upserting a real dataset</li>
+        <li>Querying and filtering</li>
+      </ul>
+    </li>
+    <li><a href="#ch15">Semantic search: a case study</a>
+      <ul>
+        <li>The problem and the data</li>
+        <li>Preprocessing and embedding</li>
+        <li>Querying, and checking the results</li>
+        <li>Updating the index and searching sections</li>
+        <li>Choosing the embedding model</li>
+        <li>Beyond text search</li>
+      </ul>
+    </li>
+  </ol>
+</div>
+
+<!-- HOW TO USE -->
+<div class="toc" id="how-to-use">
+  <h2>How to Use This Course</h2>
+<p>This course follows the LLMs, LangChain, LangGraph and Vector Databases modules of a hands-on AI engineering bootcamp, rewritten as one reference you can read straight through or dip into. Each chapter explains the idea, shows the code, then points out what tends to go wrong in real projects.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Chapters</th><th>You will be able to</th></tr></thead>
+<tbody>
+<tr><td>I. Large language models</td><td>1–4</td><td>Explain how a transformer turns text into the next token, run open models with Hugging Face, and call a hosted model through the OpenAI API</td></tr>
+<tr><td>II. LangChain</td><td>5–9</td><td>Build prompts, parse output, compose chains with LCEL, and answer questions over your own documents with RAG</td></tr>
+<tr><td>III. LangGraph</td><td>10–12</td><td>Model an application as a graph of nodes and edges, manage a growing conversation, and persist state between runs</td></tr>
+<tr><td>IV. Vector databases</td><td>13–15</td><td>Choose a distance metric and an index, run Pinecone, and build semantic search over real data</td></tr>
+</tbody></table></div>
+
+<p>You need Python 3.11 or newer, an OpenAI API key for the hosted-model chapters, and a free Pinecone account for Part IV. Chapters 2–3 run on a laptop CPU; fine-tuning in Chapter 3 is much faster on a GPU (a free Colab notebook is enough). Work in a fresh virtual environment:</p>
+
+<pre data-lang="bash"><code>python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install openai langchain langchain-openai langchain-chroma langchain-community \
+            langchain-text-splitters langgraph langgraph-checkpoint-sqlite \
+            pinecone sentence-transformers transformers torch python-dotenv jupyter
+echo 'OPENAI_API_KEY=sk-...' &gt;&gt; .env        # never commit this file</code></pre>
+
+<p>Every example loads the key from <span class="inline-code">.env</span> (in Jupyter: <span class="inline-code">%load_ext dotenv</span> then <span class="inline-code">%dotenv</span>; in a script: <span class="inline-code">from dotenv import load_dotenv; load_dotenv()</span>). Library details were checked in December 2026 against LangChain 1.5, langchain-openai 1.8, LangGraph 1.x and the OpenAI Python SDK 3.x. Model names change every few months, so the examples keep the model in one variable; use whichever current model your account offers.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 1 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch1">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 01</div>
+    <h2>What large language models are</h2>
+  </div>
+
+<p>A large language model (LLM) is a neural network trained to do one thing: given some text, predict the next piece of text. Everything else, from answering questions to writing code, comes from doing that one thing very well, on a huge amount of data, with a huge number of parameters.</p>
+
+<h3 id="s1-1">1.1 Next-token prediction</h3>
+
+<p>An LLM never sees letters or words directly. Text is first cut into <strong>tokens</strong>, small chunks that are often a whole common word (<span class="inline-code">dog</span>), part of a rarer word (<span class="inline-code">un</span> + <span class="inline-code">believ</span> + <span class="inline-code">able</span>), a space plus a word, or a single punctuation mark. Each token has an integer ID in a fixed vocabulary of roughly 50,000 to 200,000 entries.</p>
+
+<p>Generation is a loop:</p>
+
+<ol>
+  <li>Turn the prompt into token IDs.</li>
+  <li>Run the IDs through the network, which outputs a probability for every token in the vocabulary.</li>
+  <li>Pick one token from that distribution (<a class="xref" href="#ch4">Chapter 4</a> covers how).</li>
+  <li>Append it to the input and repeat until the model emits a stop token or hits a length limit.</li>
+</ol>
+
+<pre data-lang="text"><code>"The cat sat on the"  →  model  →  " mat" 41%   " floor" 12%   " sofa" 7%   ...
+"The cat sat on the mat"  →  model  →  "." 63%   " and" 18%   ...</code></pre>
+
+<p>That is why a model's answer streams out word by word, and why the output length drives both latency and cost: every output token is a full pass through the network.</p>
+
+<div class="key-concept">
+  <h4>Language modelling is compression</h4>
+  <p>To predict the next token well across billions of documents, the network has to pick up grammar, facts, styles of reasoning and the structure of code, because all of them make the next token more predictable. Nobody programs those skills in; they are a side effect of the training objective.</p>
+</div>
+
+<h3 id="s1-2">1.2 How large is "large"?</h3>
+
+<p>Size is measured in <strong>parameters</strong>: the learned weights in the network. More parameters means more capacity to store patterns, at the cost of memory and compute.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Year</th><th>Parameters</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>BERT-base / BERT-large</td><td>2018</td><td>110M / 340M</td><td>Encoder only; understands text, does not generate it</td></tr>
+<tr><td>GPT-2</td><td>2019</td><td>1.5B</td><td>First model whose text generation surprised the public</td></tr>
+<tr><td>GPT-3</td><td>2020</td><td>175B</td><td>96 layers, 2,048-token context; showed few-shot learning from the prompt alone</td></tr>
+<tr><td>Llama 3.1</td><td>2024</td><td>8B / 70B / 405B</td><td>Open weights; the 8B model runs on a laptop GPU</td></tr>
+<tr><td>Current frontier models</td><td>2025–26</td><td>Not published</td><td>Often mixture-of-experts: only part of the network runs for each token</td></tr>
+</tbody></table></div>
+
+<p>A rough memory rule: each parameter takes 2 bytes at 16-bit precision, so a 70B model needs about 140 GB just for its weights. Quantizing to 4 bits cuts that to about 35 GB, which is how large open models fit on a single workstation.</p>
+
+<p>Training data is measured in tokens too. GPT-3 was trained on about 300 billion tokens; current open models report 15 trillion or more. Context windows grew in the same way, from 2,048 tokens to hundreds of thousands, which is what makes "paste the whole document into the prompt" possible.</p>
+
+<h3 id="s1-3">1.3 Pre-training and fine-tuning</h3>
+
+<p>An assistant model is built in stages:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Data</th><th>What the model learns</th></tr></thead>
+<tbody>
+<tr><td>Pre-training</td><td>Trillions of tokens of web pages, books and code</td><td>Language, facts and reasoning patterns; it continues any text you give it</td></tr>
+<tr><td>Supervised fine-tuning (SFT)</td><td>Tens of thousands of example conversations written by people</td><td>To answer as an assistant instead of continuing the text</td></tr>
+<tr><td>Preference tuning (RLHF, DPO and similar)</td><td>Pairs of answers ranked by people or by another model</td><td>Which answers people prefer: helpful, honest, safe, well formatted</td></tr>
+</tbody></table></div>
+
+<p>Pre-training is by far the most expensive step; only a handful of companies do it for frontier models. Fine-tuning is cheap in comparison, and you can do it yourself: <a class="xref" href="#ch3">Chapter 3</a> fine-tunes XLNet to classify text on one GPU.</p>
+
+<p>A pre-trained-only ("base") model asked <em>What is the capital of France?</em> may continue with <em>What is the capital of Germany?</em>, because lists of quiz questions are common on the web. The fine-tuned ("instruct" or "chat") model answers <em>Paris</em>. Hosted APIs serve the fine-tuned versions.</p>
+
+<div class="tip"><strong>Tip:</strong> Before you fine-tune, try a better prompt, a few examples in the prompt (<a class="xref" href="#ch5">Chapter 5</a>), or retrieval over your own documents (<a class="xref" href="#ch8">Chapters 8–9</a>). Fine-tuning changes style and format well; it is a poor way to teach a model new facts.</div>
+
+<h3 id="s1-4">1.4 General-purpose models and what they are used for</h3>
+
+<p>Earlier NLP systems were one model per task: one for sentiment, one for translation, one for named entities. A large general-purpose model does all of them from a prompt, which changes how you build software: the "model" is now an API call, and the work moves to prompts, data and evaluation.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Use</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Generation</td><td>Drafting emails, product descriptions, code</td></tr>
+<tr><td>Summarization</td><td>Meeting notes, long reports, support tickets</td></tr>
+<tr><td>Extraction</td><td>Pulling names, dates and amounts from invoices into JSON</td></tr>
+<tr><td>Classification</td><td>Routing tickets, moderating content, tagging sentiment</td></tr>
+<tr><td>Question answering over your data</td><td>Chat with a knowledge base (RAG, <a class="xref" href="#ch8">Chapters 8–9</a>)</td></tr>
+<tr><td>Agents</td><td>Models that call tools and decide the next step (Part III)</td></tr>
+</tbody></table></div>
+
+<p>What they are bad at matters as much:</p>
+
+<ul>
+  <li><strong>Hallucination.</strong> The model always produces fluent text, whether or not it knows the answer. Ground answers in retrieved sources when accuracy matters.</li>
+  <li><strong>Stale knowledge.</strong> A model knows nothing after its training cutoff unless you put it in the prompt.</li>
+  <li><strong>Exact computation.</strong> Arithmetic on long numbers, counting characters and precise logic are unreliable; give the model a tool (a calculator or code interpreter) instead.</li>
+  <li><strong>Non-determinism.</strong> The same prompt can give different answers. Design for it: validate output and retry.</li>
+</ul>
+
+<h3 id="s1-5">1.5 Tokens in practice</h3>
+
+<p>Because the model, the context limit and the bill all count tokens, it helps to see them. OpenAI's <span class="inline-code">tiktoken</span> library uses the same tokenizer as their models:</p>
+
+<pre data-lang="python"><code>import tiktoken
+
+enc = tiktoken.get_encoding("o200k_base")      # tokenizer used by current OpenAI models
+ids = enc.encode("I've recently adopted a dog.")
+print(len(ids), ids)                            # a handful of integers, one per token
+print([enc.decode([i]) for i in ids])           # pieces such as ' recently', ' adopted', ' dog', '.'
+print(len(enc.encode("unbelievably")))          # rarer words take more tokens</code></pre>
+
+<p>Rules of thumb for English: one token is about four characters or three quarters of a word, so 1,000 tokens is about 750 words. Other languages, code and numbers usually need more tokens per word, which makes them more expensive to process.</p>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 1</h4>
+    <ul>
+      <li>An LLM predicts the next token; everything else emerges from doing that at scale</li>
+      <li>Parameters set capacity and memory: about 2 bytes each at 16-bit precision</li>
+      <li>Pre-training gives knowledge; fine-tuning and preference tuning make an assistant</li>
+      <li>Try prompting and retrieval before fine-tuning</li>
+      <li>Count tokens, not words: they drive context limits, latency and cost</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 2 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch2">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 02</div>
+    <h2>The transformer architecture</h2>
+  </div>
+
+<p>Almost every modern language model is a transformer, the architecture introduced in the 2017 paper <em>Attention Is All You Need</em>. This chapter follows a sentence through it, block by block, so that terms like embeddings, attention heads and context windows mean something concrete.</p>
+
+<h3 id="s2-1">2.1 Deep learning recap</h3>
+
+<p>A neural network is layers of simple functions with learned weights. Each layer multiplies its input vector by a weight matrix, adds a bias, and applies a non-linear function such as ReLU or GELU. Training shows the network an input, compares its output with the right answer using a <strong>loss function</strong>, and nudges every weight in the direction that reduces the loss (<strong>backpropagation</strong> and <strong>gradient descent</strong>). Repeat that billions of times and the weights encode whatever patterns help reduce the loss.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Vector</td><td>A list of numbers; text, images and sounds all become vectors inside a network</td></tr>
+<tr><td>Weights (parameters)</td><td>The numbers the network learns</td></tr>
+<tr><td>Layer</td><td>One step of "multiply by weights, add bias, apply non-linearity"</td></tr>
+<tr><td>Loss</td><td>How wrong the prediction is; for language models, cross-entropy on the next token</td></tr>
+<tr><td>Epoch</td><td>One pass over the training data</td></tr>
+</tbody></table></div>
+
+<h3 id="s2-2">2.2 The problem with RNNs</h3>
+
+<p>Before transformers, text was handled by <strong>recurrent neural networks</strong> (RNNs and their improved form, LSTMs). An RNN reads one token at a time and carries a hidden state vector forward, like a person reading with a short memory.</p>
+
+<p>That design had two problems:</p>
+
+<ul>
+  <li><strong>Long-range memory fades.</strong> Everything the model knows about word 1 has to survive being squeezed through the hidden state at every step until word 500. In practice it does not: gradients shrink (vanish) or blow up as they flow back through hundreds of steps.</li>
+  <li><strong>It cannot be parallelized.</strong> Step 500 needs the result of step 499. Training on long texts with GPUs, which are fast only when they do many things at once, was slow.</li>
+</ul>
+
+<h3 id="s2-3">2.3 Attention is all you need</h3>
+
+<p>Attention removes the sequential bottleneck. Instead of passing memory along a chain, every token looks directly at every other token and decides how much each one matters to it.</p>
+
+<p>Take <em>The animal didn't cross the street because <strong>it</strong> was too tired.</em> To understand <em>it</em>, the model should look hard at <em>animal</em> and barely at <em>street</em>. Attention computes exactly that weighting, for every token, in one matrix operation, which GPUs do very fast.</p>
+
+<p>Each token's vector is projected three ways:</p>
+
+<ul>
+  <li><strong>Query (Q)</strong>: what this token is looking for.</li>
+  <li><strong>Key (K)</strong>: what this token offers to others.</li>
+  <li><strong>Value (V)</strong>: the information it passes on if selected.</li>
+</ul>
+
+<p>The score between two tokens is the dot product of one's query and the other's key. Scores are scaled, turned into weights that sum to 1 with softmax, and used to mix the value vectors:</p>
+
+<pre data-lang="text"><code>Attention(Q, K, V) = softmax( Q · Kᵀ / √d_k ) · V</code></pre>
+
+<p>Dividing by <span class="inline-code">√d_k</span> (the square root of the key dimension) keeps the dot products from growing with the vector size, which would push softmax into giving almost all weight to one token.</p>
+
+<div class="key-concept">
+  <h4>Why the context window is limited</h4>
+  <p>Every token attends to every other token, so the attention cost grows with the square of the sequence length: doubling the context quadruples that work. Longer context windows came from engineering around this (memory-efficient attention kernels, caching, sparse patterns), not from removing it.</p>
+</div>
+
+<h3 id="s2-4">2.4 Input embeddings and positions</h3>
+
+<p>The first layer is an <strong>embedding table</strong>: one learned vector per token ID. GPT-3's vectors have 12,288 numbers each. Similar tokens end up with similar vectors, the same idea Part IV uses for search.</p>
+
+<p>Attention by itself ignores order; <em>dog bites man</em> and <em>man bites dog</em> would look the same. So position information is added to each embedding. The original paper added fixed sine and cosine patterns; most current models use <strong>rotary position embeddings (RoPE)</strong>, which rotate the query and key vectors by an angle that depends on position, so attention scores reflect how far apart two tokens are.</p>
+
+<pre data-lang="text"><code>token IDs   [464, 3290, 3332]          "The cat sat"
+   ↓ embedding lookup
+vectors     3 × d_model                (d_model = 512 in the original paper)
+   ↓ + position information
+input to the first transformer block</code></pre>
+
+<h3 id="s2-5">2.5 Multi-head attention and the feed-forward layer</h3>
+
+<p>One attention computation captures one kind of relationship. <strong>Multi-head attention</strong> runs several in parallel (8 in the original paper, 96 in GPT-3), each with its own Q, K and V projections and a smaller vector size. One head may track which noun a pronoun refers to, another the previous word, another matching brackets in code. Their outputs are concatenated and projected back to the model size.</p>
+
+<p>After attention, each token passes through a <strong>feed-forward network</strong>: two linear layers with a non-linearity between them, applied to each position separately. Attention moves information between tokens; the feed-forward layer processes what each token has gathered. Most of a model's parameters, and much of its stored knowledge, sit in these layers.</p>
+
+<p>Each sub-layer is wrapped in a <strong>residual connection</strong> (its input is added back to its output) and <strong>layer normalization</strong>. Residuals let gradients flow through very deep stacks, which is why models can have 100+ layers.</p>
+
+<pre data-lang="text"><code>x → LayerNorm → Multi-head attention → + x  → LayerNorm → Feed-forward → + → next block
+    └──────────── residual ───────────┘          └────────── residual ──────┘</code></pre>
+
+<p>A model is this block repeated N times: 12 in BERT-base, 96 in GPT-3.</p>
+
+<h3 id="s2-6">2.6 Masked attention and the decoder</h3>
+
+<p>The original transformer had two halves: an <strong>encoder</strong> that reads the whole input, and a <strong>decoder</strong> that generates output. Families of models kept one or both:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Attention</th><th>Examples</th><th>Good at</th></tr></thead>
+<tbody>
+<tr><td>Encoder only</td><td>Each token sees every other token, left and right</td><td>BERT, RoBERTa, DistilBERT</td><td>Understanding: classification, extraction, embeddings for search</td></tr>
+<tr><td>Decoder only</td><td>Each token sees only earlier tokens (masked)</td><td>GPT family, Llama, Claude, Mistral</td><td>Generating text</td></tr>
+<tr><td>Encoder–decoder</td><td>Encoder sees all; decoder masked plus attending to the encoder</td><td>Original transformer, T5, BART</td><td>Translation, summarization</td></tr>
+</tbody></table></div>
+
+<p><strong>Masked (causal) attention</strong> sets the scores for future tokens to minus infinity before the softmax, so their weights become zero. During training this lets the model learn to predict every position in a sequence at once without peeking at the answer. During generation it is what makes the output strictly left to right.</p>
+
+<h3 id="s2-7">2.7 Predicting the output</h3>
+
+<p>The last block outputs one vector per position. For generation only the last position matters. A final linear layer projects it to one score (a <strong>logit</strong>) per vocabulary token, and softmax turns the logits into probabilities.</p>
+
+<pre data-lang="python"><code>import numpy as np
+
+logits = np.array([4.1, 2.9, 2.2, -1.0])        # scores for " mat", " floor", " sofa", " banana"
+def softmax(x, temperature=1.0):
+    z = x / temperature
+    e = np.exp(z - z.max())                     # subtract the max for numerical stability
+    return e / e.sum()
+
+print(softmax(logits).round(3))                 # [0.686 0.207 0.103 0.004]
+print(softmax(logits, temperature=0.3).round(3)) # [0.98  0.018 0.002 0.   ]  sharper
+print(softmax(logits, temperature=1.8).round(3)) # [0.521 0.267 0.181 0.031]  flatter</code></pre>
+
+<p>That <span class="inline-code">temperature</span> is the same parameter you pass to an API (<a class="xref" href="#ch4">Chapter 4</a>). Generating also uses a <strong>KV cache</strong>: keys and values for tokens already processed are kept, so each new token costs one pass over one position rather than the whole sequence again. This is why the first token of a response takes longest (processing the prompt) and later tokens stream steadily.</p>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 2</h4>
+    <ul>
+      <li>RNNs read one token at a time and forget; attention lets every token look at every other token</li>
+      <li>Attention = softmax(QKᵀ/√d_k)·V; its cost grows with the square of the context length</li>
+      <li>Embeddings plus position information are the input; residual blocks repeat N times</li>
+      <li>Encoders understand (BERT), decoders generate (GPT), masking makes generation left to right</li>
+      <li>Logits → softmax → sample; temperature reshapes the distribution</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 3 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch3">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 03</div>
+    <h2>Hugging Face Transformers: BERT and XLNet</h2>
+  </div>
+
+<p>Hosted APIs hide the model. Hugging Face's <span class="inline-code">transformers</span> library lets you download open models, look inside them, and fine-tune them yourself. This chapter uses it for three jobs: quick tasks with pipelines, extractive question answering with BERT, and text classification by fine-tuning XLNet.</p>
+
+<h3 id="s3-1">3.1 Pipelines</h3>
+
+<p>A <strong>pipeline</strong> bundles a tokenizer, a model and post-processing behind one call. The first run downloads the model to <span class="inline-code">~/.cache/huggingface</span>.</p>
+
+<pre data-lang="python"><code>from transformers import pipeline
+
+sentiment = pipeline("sentiment-analysis")      # picks a small default English model
+print(sentiment(["I love this course!", "The lab was a waste of time."]))
+# [{'label': 'POSITIVE', 'score': 0.9998}, {'label': 'NEGATIVE', 'score': 0.9997}]
+
+ner = pipeline("ner", aggregation_strategy="simple")
+print(ner("Hugging Face was founded in New York."))
+
+summarizer = pipeline("summarization", model="facebook/bart-large-cnn")</code></pre>
+
+<div class="warning"><strong>Watch out:</strong> Always pass an explicit <span class="inline-code">model=</span> in real code. The default model for a task can change between library versions, and so would your results.</div>
+
+<p>Every model on the Hub has a <strong>model card</strong> describing its training data, intended use and limits. Read it before using a model in production, along with its license.</p>
+
+<h3 id="s3-2">3.2 Tokenizers and special tokens</h3>
+
+<p>Each model comes with the tokenizer it was trained with; mixing them produces nonsense. <span class="inline-code">AutoTokenizer</span> picks the right one from the model name.</p>
+
+<pre data-lang="python"><code>from transformers import AutoTokenizer
+
+tok = AutoTokenizer.from_pretrained("bert-base-uncased")
+enc = tok("I've adopted a dog.", "What is its name?")
+print(enc.input_ids)
+print(tok.convert_ids_to_tokens(enc.input_ids))
+# ['[CLS]', 'i', "'", 've', 'adopted', 'a', 'dog', '.', '[SEP]', 'what', 'is', 'its', 'name', '?', '[SEP]']
+print(enc.token_type_ids)     # 0 for the first sentence, 1 for the second
+print(enc.attention_mask)     # 1 for real tokens, 0 for padding</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Token</th><th>Model</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">[CLS]</span></td><td>BERT</td><td>Start of input; its final vector summarizes the whole input for classification</td></tr>
+<tr><td><span class="inline-code">[SEP]</span></td><td>BERT</td><td>Separates two segments (question and context, sentence A and B)</td></tr>
+<tr><td><span class="inline-code">[PAD]</span></td><td>Most</td><td>Fills shorter inputs in a batch to the same length; masked out by <span class="inline-code">attention_mask</span></td></tr>
+<tr><td><span class="inline-code">[MASK]</span></td><td>BERT</td><td>Hides a token during pre-training for the model to predict</td></tr>
+<tr><td><span class="inline-code">&lt;s&gt;</span>, <span class="inline-code">&lt;/s&gt;</span></td><td>RoBERTa, Llama</td><td>Start and end of sequence</td></tr>
+<tr><td><span class="inline-code">&lt;sep&gt;</span>, <span class="inline-code">&lt;cls&gt;</span></td><td>XLNet</td><td>Same roles as BERT's, but <span class="inline-code">&lt;cls&gt;</span> goes at the <strong>end</strong></td></tr>
+</tbody></table></div>
+
+<p>BERT's tokenizer uses WordPiece (<span class="inline-code">##</span> marks a word continuation), GPT and RoBERTa use byte-level BPE, XLNet uses SentencePiece (<span class="inline-code">▁</span> marks a word start). The principle is the same: frequent strings get their own token, rare ones are spelled from pieces.</p>
+
+<h3 id="s3-3">3.3 Models, PyTorch and saving</h3>
+
+<p>Below the pipeline, a model is an ordinary PyTorch (or TensorFlow) module. The <span class="inline-code">AutoModelFor…</span> classes add a task-specific head on top of the base transformer.</p>
+
+<pre data-lang="python"><code>import torch
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+
+name = "distilbert-base-uncased-finetuned-sst-2-english"
+tok = AutoTokenizer.from_pretrained(name)
+model = AutoModelForSequenceClassification.from_pretrained(name)
+
+batch = tok(["Great food", "Terrible service"], padding=True, return_tensors="pt")
+with torch.no_grad():                       # inference only: no gradients needed
+    logits = model(**batch).logits
+probs = logits.softmax(dim=-1)
+print([model.config.id2label[i] for i in probs.argmax(dim=-1).tolist()])   # ['POSITIVE', 'NEGATIVE']
+
+model.save_pretrained("./my-model")         # weights + config.json
+tok.save_pretrained("./my-model")           # tokenizer files
+reloaded = AutoModelForSequenceClassification.from_pretrained("./my-model")</code></pre>
+
+<p>Use <span class="inline-code">return_tensors="pt"</span> for PyTorch or <span class="inline-code">"tf"</span> for TensorFlow. Move model and inputs to a GPU with <span class="inline-code">.to("cuda")</span> (or <span class="inline-code">"mps"</span> on Apple Silicon) when one is available.</p>
+
+<h3 id="s3-4">3.4 Question answering with BERT</h3>
+
+<p>BERT is an encoder, so it does not write answers. <strong>Extractive question answering</strong> instead finds the answer span inside a given context: the model outputs two scores for every token, how likely it is to be the start of the answer and the end.</p>
+
+<pre data-lang="python"><code>import torch
+from transformers import AutoTokenizer, AutoModelForQuestionAnswering
+
+name = "deepset/roberta-base-squad2"        # fine-tuned on the SQuAD 2.0 dataset
+tok = AutoTokenizer.from_pretrained(name)
+model = AutoModelForQuestionAnswering.from_pretrained(name)
+
+context = ("The transformer architecture was introduced in 2017 in the paper "
+           "'Attention Is All You Need'. It replaced recurrence with self-attention.")
+question = "When was the transformer introduced?"
+
+inputs = tok(question, context, return_tensors="pt")
+with torch.no_grad():
+    out = model(**inputs)
+
+start = out.start_logits.argmax()
+end = out.end_logits.argmax()
+answer_ids = inputs.input_ids[0, start:end + 1]
+print(tok.decode(answer_ids))               # 2017</code></pre>
+
+<p>A production version also checks that <span class="inline-code">end &gt;= start</span>, limits the span length, scores start–end pairs together, and handles contexts longer than the model's 512-token limit by splitting them into overlapping windows. The <span class="inline-code">question-answering</span> pipeline does all of that:</p>
+
+<pre data-lang="python"><code>qa = pipeline("question-answering", model=name)
+qa(question=question, context=context)      # {'answer': '2017', 'score': ..., 'start': 47, 'end': 51}</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Size</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td>BERT-base</td><td>110M</td><td>The original; good baseline</td></tr>
+<tr><td>RoBERTa</td><td>125M</td><td>Same architecture, trained longer on more data without the next-sentence task; usually more accurate</td></tr>
+<tr><td>DistilBERT</td><td>66M</td><td>Distilled from BERT: about 40% smaller and 60% faster, keeping about 97% of its accuracy</td></tr>
+</tbody></table></div>
+
+<div class="tip"><strong>Tip:</strong> Extractive QA cannot make things up: the answer is always a span of your text. That makes small encoder models still useful when you need an answer you can highlight in the source, or when you cannot send data to a hosted API.</div>
+
+<h3 id="s3-5">3.5 Fine-tuning XLNet for text classification</h3>
+
+<p>BERT learns by filling in masked tokens, which means the <span class="inline-code">[MASK]</span> token appears in training but never in real use, and the masked tokens are predicted independently of each other. <strong>XLNet</strong> (2019) instead trains on many different orderings of the same sentence (permutation language modelling), so it learns from both directions without a mask token. In practice, any of BERT, RoBERTa or XLNet works well for classification; the process below is the same for all of them.</p>
+
+<p>The steps: load a labelled dataset, tokenize it, add a classification head, train, evaluate.</p>
+
+<pre data-lang="python"><code>import numpy as np
+from datasets import load_dataset
+from transformers import (AutoTokenizer, AutoModelForSequenceClassification,
+                          TrainingArguments, Trainer)
+import evaluate
+
+ds = load_dataset("imdb")                                    # movie reviews, labels 0/1
+ds = ds.shuffle(seed=42)
+small_train = ds["train"].select(range(2000))                # keep it quick for a first run
+small_test = ds["test"].select(range(500))
+
+tok = AutoTokenizer.from_pretrained("xlnet-base-cased")
+def tokenize(batch):
+    return tok(batch["text"], truncation=True, max_length=256, padding="max_length")
+train = small_train.map(tokenize, batched=True)
+test = small_test.map(tokenize, batched=True)
+
+model = AutoModelForSequenceClassification.from_pretrained(
+    "xlnet-base-cased", num_labels=2,
+    id2label={0: "negative", 1: "positive"}, label2id={"negative": 0, "positive": 1})
+
+accuracy = evaluate.load("accuracy")
+def compute_metrics(pred):
+    logits, labels = pred
+    return accuracy.compute(predictions=np.argmax(logits, axis=-1), references=labels)
+
+args = TrainingArguments(
+    output_dir="xlnet-imdb",
+    num_train_epochs=2,
+    per_device_train_batch_size=8,
+    learning_rate=2e-5,                 # small: we adjust pre-trained weights, not learn from scratch
+    eval_strategy="epoch",
+    save_strategy="epoch",
+    load_best_model_at_end=True,
+)
+trainer = Trainer(model=model, args=args, train_dataset=train, eval_dataset=test,
+                  compute_metrics=compute_metrics)
+trainer.train()
+print(trainer.evaluate())               # {'eval_accuracy': 0.9..., ...}
+trainer.save_model("xlnet-imdb/best")</code></pre>
+
+<p>What the code relies on:</p>
+
+<ul>
+  <li><strong>The head is new.</strong> <span class="inline-code">num_labels=2</span> adds a small randomly initialized layer on top of the pre-trained network; the warning about "newly initialized weights" is expected.</li>
+  <li><strong>Learning rate.</strong> Around <span class="inline-code">2e-5</span> to <span class="inline-code">5e-5</span> with 2–4 epochs is the standard starting point. Higher rates destroy what pre-training learned.</li>
+  <li><strong>Evaluation data must be separate.</strong> Report accuracy on the test split only. For imbalanced classes, also report precision, recall and F1.</li>
+</ul>
+
+<div class="warning"><strong>Watch out:</strong> Training on CPU takes hours even on 2,000 examples. Use a GPU (Colab works), or swap in <span class="inline-code">distilbert-base-uncased</span> for a much faster first run.</div>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 3</h4>
+    <ul>
+      <li>Pipelines are the quickest way to try a task; pin the model name</li>
+      <li>Always use the tokenizer that matches the model; special tokens differ by family</li>
+      <li>Extractive QA predicts start and end positions, so the answer is always from your text</li>
+      <li>Fine-tuning = pre-trained body + new head + small learning rate + a held-out test set</li>
+      <li>DistilBERT trades a little accuracy for a lot of speed</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 4 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch4">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 04</div>
+    <h2>Working with the OpenAI API</h2>
+  </div>
+
+<p>Hosted models are the fastest way to put an LLM into an application: no GPUs, no weights, just an HTTPS call. This chapter covers the API the rest of the course builds on: messages and roles, the parameters that shape output, streaming, and what a call costs.</p>
+
+<h3 id="s4-1">4.1 Setup and keys</h3>
+
+<p>Create a key in the OpenAI dashboard, store it outside your code, and let the SDK read it from the environment:</p>
+
+<pre data-lang="bash"><code>pip install openai python-dotenv
+echo 'OPENAI_API_KEY=sk-...' &gt;&gt; .env
+echo '.env' &gt;&gt; .gitignore</code></pre>
+
+<pre data-lang="python"><code>from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()                 # reads .env into the environment
+client = OpenAI()             # picks up OPENAI_API_KEY automatically
+MODEL = "gpt-6-luna"          # use whichever current model your account offers</code></pre>
+
+<div class="warning"><strong>Watch out:</strong> A leaked key is spent by someone else within minutes; bots scan public repositories for them. Never hard-code a key, never commit <span class="inline-code">.env</span>, set a monthly budget limit in the dashboard, and rotate the key if it was ever exposed.</div>
+
+<h3 id="s4-2">4.2 Messages and roles</h3>
+
+<p>The chat API takes a list of messages, each with a role:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Role</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">system</span> (or <span class="inline-code">developer</span>)</td><td>Instructions that set behaviour for the whole conversation: persona, rules, format</td></tr>
+<tr><td><span class="inline-code">user</span></td><td>What the person said</td></tr>
+<tr><td><span class="inline-code">assistant</span></td><td>What the model said earlier; you send these back so the model "remembers"</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>completion = client.chat.completions.create(
+    model=MODEL,
+    messages=[
+        {"role": "system", "content": "You are Marv, a chatbot that reluctantly answers questions with sarcastic responses."},
+        {"role": "user", "content": "I've recently adopted a dog. Could you suggest some dog names?"},
+    ],
+)
+print(completion.choices[0].message.content)
+print(completion.choices[0].finish_reason)     # "stop" = finished; "length" = hit the token limit
+print(completion.usage)                        # prompt_tokens, completion_tokens, total_tokens</code></pre>
+
+<div class="key-concept">
+  <h4>The API is stateless</h4>
+  <p>The model keeps nothing between calls. A "conversation" is your code sending the whole message history every time. That is why long chats get slower and more expensive, and why Part III spends a chapter on trimming and summarizing history.</p>
+</div>
+
+<p>A chatbot is therefore a loop that appends to a list:</p>
+
+<pre data-lang="python"><code>history = [{"role": "system", "content": "You are a concise assistant."}]
+while (text := input("You: ")) != "quit":
+    history.append({"role": "user", "content": text})
+    reply = client.chat.completions.create(model=MODEL, messages=history)
+    answer = reply.choices[0].message.content
+    history.append({"role": "assistant", "content": answer})
+    print("Bot:", answer)</code></pre>
+
+<p>OpenAI also offers the newer <strong>Responses API</strong> (<span class="inline-code">client.responses.create(model=..., input=...)</span>), which can keep conversation state on the server and has built-in tools. The chat completions API above is what LangChain's <span class="inline-code">ChatOpenAI</span> uses by default and what most other providers copy, so it is the one to learn first.</p>
+
+<h3 id="s4-3">4.3 Temperature, max tokens and seed</h3>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Parameter</th><th>Effect</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">temperature</span></td><td>Rescales the token probabilities (<a class="xref" href="#ch2">Chapter 2</a>): 0 picks almost always the top token, higher spreads choices</td><td>0–0.3 for extraction and code, 0.7–1 for creative text</td></tr>
+<tr><td><span class="inline-code">top_p</span></td><td>Samples only from the smallest set of tokens whose probabilities add up to p</td><td>Change this or temperature, not both</td></tr>
+<tr><td><span class="inline-code">max_completion_tokens</span></td><td>Hard cap on output tokens (older name: <span class="inline-code">max_tokens</span>)</td><td>Bound cost and latency</td></tr>
+<tr><td><span class="inline-code">seed</span></td><td>Asks for repeatable sampling</td><td>Tests and demos; repeatability is best effort, not guaranteed</td></tr>
+<tr><td><span class="inline-code">stop</span></td><td>Strings that end generation</td><td>Cutting off at a delimiter</td></tr>
+<tr><td><span class="inline-code">n</span></td><td>Number of alternative answers</td><td>Picking the best of several drafts</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>completion = client.chat.completions.create(
+    model=MODEL,
+    messages=[{"role": "user", "content": "Explain briefly what a black hole is."}],
+    max_completion_tokens=250,
+    seed=365,
+)</code></pre>
+
+<div class="warning"><strong>Watch out:</strong> <strong>Reasoning models count thinking against the limit.</strong> Models that "think" before answering spend hidden reasoning tokens, and those count towards <span class="inline-code">max_completion_tokens</span>. With a low limit they can use it all up thinking and return an <strong>empty</strong> answer with <span class="inline-code">finish_reason == "length"</span>. If you get an empty string, check <span class="inline-code">finish_reason</span> and the <span class="inline-code">reasoning_tokens</span> count in <span class="inline-code">usage.completion_tokens_details</span>, then raise the limit or lower the reasoning effort. Many reasoning models also ignore or reject <span class="inline-code">temperature</span>.</div>
+
+<h3 id="s4-4">4.4 Streaming</h3>
+
+<p>Without streaming, the user stares at nothing until the last token is generated. With <span class="inline-code">stream=True</span> the API sends chunks as they are produced:</p>
+
+<pre data-lang="python"><code>stream = client.chat.completions.create(
+    model=MODEL,
+    messages=[{"role": "user", "content": "Explain briefly what a black hole is."}],
+    stream=True,
+)
+for chunk in stream:
+    if chunk.choices and chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="", flush=True)</code></pre>
+
+<p>The first chunk often carries only the role and no text, so <span class="inline-code">delta.content</span> can be <span class="inline-code">None</span>; printing it directly writes <span class="inline-code">None</span> into your output. Streaming does not make the total faster; it makes the time to first token what the user feels.</p>
+
+<h3 id="s4-5">4.5 Tokens, models and prices</h3>
+
+<p>Providers bill per token, with separate prices for input and output. Output tokens usually cost 4–8 times more than input, because each one needs a full pass through the model.</p>
+
+<pre data-lang="text"><code>cost = input_tokens  × input_price_per_token
+     + output_tokens × output_price_per_token      (reasoning tokens count as output)
+     - discount on cached input tokens             (repeated prompt prefixes)</code></pre>
+
+<p>Read prices from the provider's pricing page when you design, and from <span class="inline-code">completion.usage</span> when you run. A worked example at illustrative prices of $1 per million input tokens and $4 per million output tokens: a RAG answer with 3,000 tokens of retrieved context and a 300-token reply costs 0.003 + 0.0012 = $0.0042; a million such questions cost about $4,200.</p>
+
+<p>Ways to keep the bill down:</p>
+
+<ul>
+  <li><strong>Pick the smallest model that passes your tests.</strong> "Mini" and "nano" tiers are often 10–20 times cheaper.</li>
+  <li><strong>Send less context.</strong> Retrieve 3 good chunks rather than 20 mediocre ones (<a class="xref" href="#ch9">Chapter 9</a>); trim chat history (<a class="xref" href="#ch11">Chapter 11</a>).</li>
+  <li><strong>Keep stable text at the start of the prompt.</strong> Providers cache repeated prefixes and charge less for them.</li>
+  <li><strong>Cap output</strong> with <span class="inline-code">max_completion_tokens</span> and ask for concise answers.</li>
+  <li><strong>Batch offline work.</strong> Batch APIs process requests within a day at a discount.</li>
+</ul>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 4</h4>
+    <ul>
+      <li>Keys live in the environment; set a budget limit</li>
+      <li>The API is stateless: send the history every time</li>
+      <li>Temperature shapes randomness; seed makes it repeatable on a best-effort basis</li>
+      <li>Empty answer from a reasoning model? Check finish_reason and the token limit</li>
+      <li>Cost = input + output tokens at different prices; output is the expensive part</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 5 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch5">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 05</div>
+    <h2>LangChain model inputs</h2>
+  </div>
+
+<p>LangChain is a Python (and JavaScript) framework that puts one interface over many model providers and adds the pieces every LLM application needs: prompt templates, output parsers, retrievers, and a way to chain them. This chapter covers the input side: chat models, messages and prompt templates.</p>
+
+<h3 id="s5-1">5.1 Why a framework</h3>
+
+<p>Calling the OpenAI SDK directly is fine for one prompt. LangChain earns its place when an application grows:</p>
+
+<ul>
+  <li><strong>One interface for every provider.</strong> <span class="inline-code">ChatOpenAI</span>, <span class="inline-code">ChatAnthropic</span>, <span class="inline-code">ChatOllama</span> and the rest share the same methods, so switching models is a one-line change.</li>
+  <li><strong>Composable building blocks.</strong> Prompts, models, parsers and retrievers all implement the same <span class="inline-code">Runnable</span> interface (<a class="xref" href="#ch7">Chapter 7</a>), so they plug together with <span class="inline-code">|</span>.</li>
+  <li><strong>Integrations.</strong> Hundreds of document loaders, vector stores and tools are already written.</li>
+  <li><strong>A path to agents.</strong> LangGraph (Part III) builds on the same objects.</li>
+</ul>
+
+<p>The cost is another layer to learn and debug, and an API that has changed a lot between versions. LangChain 1.0 (late 2025) moved older classes into a separate <span class="inline-code">langchain-classic</span> package; if a tutorial's import fails, that is usually why.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Package</th><th>Contains</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">langchain-core</span></td><td>Base abstractions: messages, prompts, parsers, runnables</td></tr>
+<tr><td><span class="inline-code">langchain</span></td><td>Higher-level building blocks such as <span class="inline-code">create_agent</span></td></tr>
+<tr><td><span class="inline-code">langchain-openai</span>, <span class="inline-code">langchain-chroma</span>, …</td><td>One package per integration</td></tr>
+<tr><td><span class="inline-code">langchain-text-splitters</span></td><td>Document splitters (<a class="xref" href="#ch8">Chapter 8</a>)</td></tr>
+<tr><td><span class="inline-code">langchain-community</span></td><td>Older community integrations, now being retired in favour of standalone packages</td></tr>
+<tr><td><span class="inline-code">langchain-classic</span></td><td>Legacy chains and parsers removed from the main package</td></tr>
+</tbody></table></div>
+
+<h3 id="s5-2">5.2 ChatOpenAI</h3>
+
+<pre data-lang="python"><code>from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+chat = ChatOpenAI(model="gpt-6-luna", seed=365)
+
+response = chat.invoke("I've recently adopted a dog. Could you suggest some dog names?")
+print(type(response).__name__)      # AIMessage
+print(response.content)             # the text
+print(response.usage_metadata)      # {'input_tokens': ..., 'output_tokens': ..., 'total_tokens': ...}</code></pre>
+
+<p><span class="inline-code">invoke</span> accepts a plain string, a list of messages, or a prompt value, and always returns an <span class="inline-code">AIMessage</span>. Constructor arguments map to the API parameters from <a class="xref" href="#ch4">Chapter 4</a>: <span class="inline-code">temperature</span>, <span class="inline-code">max_completion_tokens</span>, <span class="inline-code">seed</span>, <span class="inline-code">timeout</span>, <span class="inline-code">max_retries</span>.</p>
+
+<p>To switch provider, change the import and the class, or use the generic factory:</p>
+
+<pre data-lang="python"><code>from langchain.chat_models import init_chat_model
+chat = init_chat_model("openai:gpt-6-luna", temperature=0)</code></pre>
+
+<h3 id="s5-3">5.3 System, human and AI messages</h3>
+
+<p>LangChain wraps the API roles in message classes:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Class</th><th>API role</th><th>Created by</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">SystemMessage</span></td><td><span class="inline-code">system</span></td><td>You: instructions</td></tr>
+<tr><td><span class="inline-code">HumanMessage</span></td><td><span class="inline-code">user</span></td><td>You: the user's input</td></tr>
+<tr><td><span class="inline-code">AIMessage</span></td><td><span class="inline-code">assistant</span></td><td>The model, or you when writing example answers</td></tr>
+<tr><td><span class="inline-code">ToolMessage</span></td><td><span class="inline-code">tool</span></td><td>You: the result of a tool the model asked to call</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+
+messages = [
+    SystemMessage("You are Marv, a chatbot that reluctantly answers questions with sarcastic responses."),
+    HumanMessage("I've recently adopted a dog. Can you suggest some dog names?"),
+]
+print(chat.invoke(messages).content)</code></pre>
+
+<p><span class="inline-code">AIMessage</span> objects you write yourself are a way to show the model the style you want. Two invented exchanges, then the real question:</p>
+
+<pre data-lang="python"><code>messages = [
+    HumanMessage("I've recently adopted a dog. Can you suggest some dog names?"),
+    AIMessage('Oh, absolutely. Because nothing screams "responsible pet owner" like asking a chatbot. How about "Bark Twain"?'),
+    HumanMessage("I've recently adopted a cat. Can you suggest some cat names?"),
+    AIMessage('Oh, absolutely. How about "Sir Meowsalot" or "Catastrophe"?'),
+    HumanMessage("I've recently adopted a fish. Can you suggest some fish names?"),
+]</code></pre>
+
+<div class="tip"><strong>Tip:</strong> Examples alone often are not enough to change a strongly tuned model's tone: in the course run the fish answer came back friendly, not sarcastic. State the behaviour in a system message <strong>and</strong> show examples; the instruction carries the intent, the examples carry the format.</div>
+
+<h3 id="s5-4">5.4 Prompt templates and prompt values</h3>
+
+<p>Hard-coding prompts with f-strings scatters them through your code. A <strong>prompt template</strong> is a reusable prompt with named variables; invoking it with values returns a <strong>prompt value</strong> that a model accepts.</p>
+
+<pre data-lang="python"><code>from langchain_core.prompts import PromptTemplate
+
+template = PromptTemplate.from_template(
+    "You are a naming assistant.\nSuggest three names for a {pet} that is {trait}.")
+print(template.input_variables)            # ['pet', 'trait']
+
+value = template.invoke({"pet": "dog", "trait": "very lazy"})
+print(value)                               # StringPromptValue(text='You are a naming assistant.\nSuggest ...')
+print(chat.invoke(value).content)</code></pre>
+
+<p>A <span class="inline-code">PromptTemplate</span> produces one block of text. Writing <span class="inline-code">System:</span> and <span class="inline-code">Human:</span> inside it does <strong>not</strong> create separate messages; the model receives a single user message that happens to contain those words. Use a chat prompt template for real roles.</p>
+
+<h3 id="s5-5">5.5 Chat prompt templates</h3>
+
+<p><span class="inline-code">ChatPromptTemplate</span> builds a list of messages, each from its own template. The tuple shorthand is the common way to write it:</p>
+
+<pre data-lang="python"><code>from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+
+chat_template = ChatPromptTemplate.from_messages([
+    ("system", "{description}"),
+    ("human", "I've recently adopted a {pet}. Could you suggest some {pet} names?"),
+])
+
+value = chat_template.invoke({
+    "description": "The chatbot should reluctantly answer questions with sarcastic responses.",
+    "pet": "dog",
+})
+print(value.to_messages())       # [SystemMessage(...), HumanMessage(...)]
+response = chat.invoke(value)</code></pre>
+
+<p>The longer form, <span class="inline-code">SystemMessagePromptTemplate.from_template(...)</span> and <span class="inline-code">HumanMessagePromptTemplate.from_template(...)</span>, does the same thing. To insert a whole list of earlier messages, such as chat history, use a placeholder:</p>
+
+<pre data-lang="python"><code>template = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant."),
+    MessagesPlaceholder("history"),
+    ("human", "{question}"),
+])
+template.invoke({"history": [HumanMessage("Hi, I'm Oscar."), AIMessage("Hi Oscar!")],
+                 "question": "What's my name?"})</code></pre>
+
+<div class="warning"><strong>Watch out:</strong> Template variables use <span class="inline-code">{braces}</span>, so literal braces in a prompt (a JSON example, a code snippet) must be doubled: <span class="inline-code">{{"name": "..."}}</span>. Otherwise you get a <span class="inline-code">KeyError</span> for a variable you never meant to define.</div>
+
+<h3 id="s5-6">5.6 Few-shot chat prompts</h3>
+
+<p><span class="inline-code">FewShotChatMessagePromptTemplate</span> turns a list of example dictionaries into human/AI message pairs, so examples live as data rather than hand-written messages:</p>
+
+<pre data-lang="python"><code>from langchain_core.prompts import FewShotChatMessagePromptTemplate
+
+example_prompt = ChatPromptTemplate.from_messages([
+    ("human", "I've recently adopted a {pet}. Could you suggest some {pet} names?"),
+    ("ai", "{response}"),
+])
+examples = [
+    {"pet": "dog", "response": 'Oh, absolutely. How about "Bark Twain"?'},
+    {"pet": "cat", "response": 'Oh, absolutely. How about "Sir Meowsalot"?'},
+    {"pet": "fish", "response": 'Oh, absolutely. How about "Gill Gates"?'},
+]
+few_shot = FewShotChatMessagePromptTemplate(examples=examples, example_prompt=example_prompt)
+
+final = ChatPromptTemplate.from_messages([
+    ("system", "You answer with sarcasm and exactly one name."),
+    few_shot,
+    ("human", "I've recently adopted a {pet}. Could you suggest some {pet} names?"),
+])
+print(chat.invoke(final.invoke({"pet": "rabbit"})).content)</code></pre>
+
+<p>With many examples, pass an <span class="inline-code">example_selector</span> instead of <span class="inline-code">examples</span> to pick the few most similar to the current input (by embedding similarity, <a class="xref" href="#ch8">Chapter 8</a>), which keeps the prompt short.</p>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 5</h4>
+    <ul>
+      <li>LangChain gives one interface over providers and composable building blocks</li>
+      <li>invoke takes a string, messages or a prompt value and returns an AIMessage</li>
+      <li>PromptTemplate makes one text; ChatPromptTemplate makes real role messages</li>
+      <li>Double literal braces in templates</li>
+      <li>Few-shot examples set format; a system message sets intent</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 6 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch6">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 06</div>
+    <h2>Output parsers and structured output</h2>
+  </div>
+
+<p>A model returns a message. Your code usually wants a string, a list, a date or an object with typed fields. Output parsers bridge that gap; structured output makes the model produce the right shape in the first place.</p>
+
+<h3 id="s6-1">6.1 The string output parser</h3>
+
+<pre data-lang="python"><code>from langchain_core.output_parsers import StrOutputParser
+
+response = chat.invoke("Can you give me an interesting fact I probably didn't know about?")
+text = StrOutputParser().invoke(response)     # AIMessage → str</code></pre>
+
+<p>On its own that is just <span class="inline-code">response.content</span>. Its value shows in chains (<a class="xref" href="#ch7">Chapter 7</a>), where <span class="inline-code">prompt | chat | StrOutputParser()</span> returns a plain string, and in streaming, where it turns message chunks into text chunks.</p>
+
+<h3 id="s6-2">6.2 The comma-separated list parser</h3>
+
+<p>Every parser has two halves: <strong>format instructions</strong> you put in the prompt, and a <strong>parse</strong> step that converts the reply.</p>
+
+<pre data-lang="python"><code>from langchain_core.output_parsers import CommaSeparatedListOutputParser
+from langchain_core.messages import HumanMessage
+
+parser = CommaSeparatedListOutputParser()
+print(parser.get_format_instructions())
+# Your response should be a list of comma separated values, eg: `foo, bar, baz` or `foo,bar,baz`
+
+msg = HumanMessage(f"I've recently adopted a dog. Could you suggest some dog names?\n"
+                   f"{parser.get_format_instructions()}")
+names = parser.invoke(chat.invoke([msg]))
+print(names)          # ['Milo', 'Luna', 'Charlie', ...]</code></pre>
+
+<p>The parser only splits on commas. If the model adds a preamble (<em>Sure! Here are some names: Milo, …</em>) that text becomes the first item. Parsers that rely on instructions in the prompt are only as reliable as the model's obedience.</p>
+
+<h3 id="s6-3">6.3 Datetime, JSON and Pydantic parsers</h3>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Parser</th><th>Package</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">DatetimeOutputParser</span></td><td><span class="inline-code">langchain_classic.output_parsers</span></td><td><span class="inline-code">datetime</span> (asks for an ISO-like format)</td></tr>
+<tr><td><span class="inline-code">JsonOutputParser</span></td><td><span class="inline-code">langchain_core.output_parsers</span></td><td><span class="inline-code">dict</span>; tolerates code fences and can stream partial JSON</td></tr>
+<tr><td><span class="inline-code">PydanticOutputParser</span></td><td><span class="inline-code">langchain_core.output_parsers</span></td><td>An instance of your Pydantic model, validated</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>from langchain_classic.output_parsers import DatetimeOutputParser
+
+date_parser = DatetimeOutputParser()
+msg = HumanMessage(f"When was the Danish poet Piet Hein born?\n{date_parser.get_format_instructions()}")
+born = date_parser.invoke(chat.invoke([msg]))   # datetime.datetime(1905, 12, 16, 0, 0)</code></pre>
+
+<p><span class="inline-code">DatetimeOutputParser</span> is one of the classes LangChain 1.0 moved to <span class="inline-code">langchain-classic</span> (<span class="inline-code">pip install langchain-classic</span>); older tutorials import it from <span class="inline-code">langchain.output_parsers</span>, which no longer works.</p>
+
+<h3 id="s6-4">6.4 Structured output with with_structured_output</h3>
+
+<p>Modern models can be constrained to a JSON schema by the provider itself, which is far more reliable than asking nicely in the prompt. LangChain exposes this as <span class="inline-code">with_structured_output</span>:</p>
+
+<pre data-lang="python"><code>from pydantic import BaseModel, Field
+
+class PetNames(BaseModel):
+    """Name suggestions for a pet."""
+    names: list[str] = Field(description="Three suggested names")
+    reasoning: str = Field(description="One sentence on why these fit")
+
+structured_chat = chat.with_structured_output(PetNames)
+result = structured_chat.invoke("Suggest names for a very lazy basset hound.")
+print(result.names)           # ['Snooze', 'Couch', 'Droopy']
+print(type(result))           # &lt;class 'PetNames'&gt;</code></pre>
+
+<p>The class docstring and <span class="inline-code">Field</span> descriptions are sent to the model as part of the schema, so write them as instructions. Pass <span class="inline-code">include_raw=True</span> to also get the raw message and any parsing error instead of an exception.</p>
+
+<div class="key-concept">
+  <h4>Prefer native structured output</h4>
+  <p>Use <span class="inline-code">with_structured_output</span> whenever the model supports it, which all current major models do. Fall back to format-instruction parsers only for models without schema support, and validate the result either way: a valid schema can still contain wrong values.</p>
+</div>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 6</h4>
+    <ul>
+      <li>Parsers = format instructions in the prompt + a parse step on the reply</li>
+      <li>StrOutputParser is mostly useful at the end of chains</li>
+      <li>Instruction-based parsers break when the model adds extra text</li>
+      <li>DatetimeOutputParser now lives in langchain-classic</li>
+      <li>with_structured_output + a Pydantic model is the reliable way to get typed data</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 7 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch7">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 07</div>
+    <h2>LangChain Expression Language (LCEL)</h2>
+  </div>
+
+<p>LCEL is the way LangChain components connect: the <span class="inline-code">|</span> operator pipes one component's output into the next. Every prompt, model, parser and retriever is a <strong>Runnable</strong>, so they all share the same methods for running one input, many inputs, or a stream.</p>
+
+<h3 id="s7-1">7.1 Piping a prompt, model and parser</h3>
+
+<p>Run the three steps by hand and the data flow is clear:</p>
+
+<pre data-lang="python"><code>from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import CommaSeparatedListOutputParser
+
+parser = CommaSeparatedListOutputParser()
+prompt = ChatPromptTemplate.from_messages([
+    ("human", "I've recently adopted a {pet}. Could you suggest three {pet} names?\n"
+              + parser.get_format_instructions()),
+])
+chat = ChatOpenAI(model="gpt-6-luna", seed=365)
+
+value = prompt.invoke({"pet": "dog"})     # dict → ChatPromptValue
+message = chat.invoke(value)              # ChatPromptValue → AIMessage
+names = parser.invoke(message)            # AIMessage → list[str]</code></pre>
+
+<p>The pipe does the same in one object:</p>
+
+<pre data-lang="python"><code>chain = prompt | chat | parser
+chain.invoke({"pet": "dog"})              # ['Luna', 'Milo', 'Charlie']</code></pre>
+
+<h3 id="s7-2">7.2 Batching and streaming</h3>
+
+<p>Every Runnable, including a whole chain, has the same methods:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Input → output</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">invoke(x)</span></td><td>one → one</td><td>Normal calls</td></tr>
+<tr><td><span class="inline-code">batch([x1, x2, …])</span></td><td>many → many, run in parallel</td><td>Processing a list of inputs</td></tr>
+<tr><td><span class="inline-code">stream(x)</span></td><td>one → iterator of chunks</td><td>Showing output as it arrives</td></tr>
+<tr><td><span class="inline-code">ainvoke</span>, <span class="inline-code">abatch</span>, <span class="inline-code">astream</span></td><td>async versions</td><td>Web servers, many concurrent users</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>chain = ChatPromptTemplate.from_messages([
+    ("human", "I've recently adopted a {pet} which is a {breed}. Could you suggest several training tips?"),
+]) | chat
+
+results = chain.batch(
+    [{"pet": "dog", "breed": "shepherd"}, {"pet": "dragon", "breed": "night fury"}],
+    config={"max_concurrency": 5},
+)</code></pre>
+
+<p>In the course run, one call took about 4 seconds and a batch of two about 4.8: the requests ran in parallel threads, so the batch cost little more than its slowest call. <span class="inline-code">max_concurrency</span> keeps a large batch under your provider's rate limit.</p>
+
+<pre data-lang="python"><code>for chunk in (chain | StrOutputParser()).stream({"pet": "dragon", "breed": "night fury"}):
+    print(chunk, end="", flush=True)</code></pre>
+
+<p>Streaming works through the whole chain: the parser passes chunks on as they arrive instead of waiting for the full reply. A parser that needs the complete text, such as the list parser, waits and emits its result at the end.</p>
+
+<h3 id="s7-3">7.3 Runnable, RunnableSequence and RunnablePassthrough</h3>
+
+<p><span class="inline-code">prompt | chat | parser</span> builds a <span class="inline-code">RunnableSequence</span>. You can pipe a sequence into another sequence, and plain Python values get converted automatically: a function becomes a <span class="inline-code">RunnableLambda</span>, a dict becomes a <span class="inline-code">RunnableParallel</span>.</p>
+
+<p><span class="inline-code">RunnablePassthrough</span> returns its input unchanged. It is how you carry the original input forward next to something computed from it:</p>
+
+<pre data-lang="python"><code>from langchain_core.runnables import RunnablePassthrough
+
+chain = {"question": RunnablePassthrough()} | prompt   # "What is RAG?" → {"question": "What is RAG?"} → prompt</code></pre>
+
+<p><span class="inline-code">RunnablePassthrough.assign(...)</span> keeps all input keys and adds new ones, useful for building up a dict step by step:</p>
+
+<pre data-lang="python"><code>chain = RunnablePassthrough.assign(word_count=lambda d: len(d["text"].split()))
+chain.invoke({"text": "a b c"})            # {'text': 'a b c', 'word_count': 3}</code></pre>
+
+<h3 id="s7-4">7.4 RunnableParallel</h3>
+
+<p><span class="inline-code">RunnableParallel</span> runs several runnables on the same input at the same time and returns a dict of their outputs. Its main use is preparing several prompt variables at once, as in RAG (<a class="xref" href="#ch9">Chapter 9</a>), but it also lets you fan out:</p>
+
+<pre data-lang="python"><code>from langchain_core.runnables import RunnableParallel
+from langchain_core.output_parsers import StrOutputParser
+
+books = ChatPromptTemplate.from_template("Name three books about {topic}.") | chat | StrOutputParser()
+projects = ChatPromptTemplate.from_template("Suggest three beginner projects about {topic}.") | chat | StrOutputParser()
+
+parallel = RunnableParallel(books=books, projects=projects)
+out = parallel.invoke({"topic": "vector databases"})
+print(out["books"]); print(out["projects"])
+
+summary = ChatPromptTemplate.from_template(
+    "Write a one-paragraph study plan using these books:\n{books}\nand projects:\n{projects}")
+plan = parallel | summary | chat | StrOutputParser()     # the dict feeds the next prompt's variables</code></pre>
+
+<p>The two branches run concurrently, so the total time is roughly the slower branch, not the sum.</p>
+
+<h3 id="s7-5">7.5 RunnableLambda and the @chain decorator</h3>
+
+<p>Wrap any function to use it inside a chain:</p>
+
+<pre data-lang="python"><code>from langchain_core.runnables import RunnableLambda, chain
+
+def word_count(text: str) -&gt; int:
+    return len(text.split())
+
+counter = (prompt | chat | StrOutputParser() | RunnableLambda(word_count))</code></pre>
+
+<p>The <span class="inline-code">@chain</span> decorator turns a whole function into a Runnable. Inside it you can write ordinary Python, call other runnables, and branch, while still getting <span class="inline-code">batch</span>, <span class="inline-code">stream</span> and tracing for free:</p>
+
+<pre data-lang="python"><code>@chain
+def answer_with_length(inputs: dict) -&gt; dict:
+    text = (prompt | chat | StrOutputParser()).invoke(inputs)
+    return {"answer": text, "words": word_count(text)}
+
+answer_with_length.invoke({"pet": "cat"})
+answer_with_length.batch([{"pet": "cat"}, {"pet": "owl"}])</code></pre>
+
+<div class="tip"><strong>Tip:</strong> A Runnable function takes exactly one argument. Pass several values as a dict, as above.</div>
+
+<h3 id="s7-6">7.6 Inspecting chains</h3>
+
+<pre data-lang="python"><code>chain.get_graph().print_ascii()     # needs: pip install grandalf
+print(prompt.input_schema.model_json_schema())   # which variables the chain expects</code></pre>
+
+<p>For real debugging, turn on tracing: <span class="inline-code">from langchain_core.globals import set_debug; set_debug(True)</span> prints every step's inputs and outputs, and LangSmith (set <span class="inline-code">LANGSMITH_TRACING=true</span> and an API key) records them in a web UI with timings and token counts.</p>
+
+<div class="key-concept">
+  <h4>When not to use LCEL</h4>
+  <p>Pipes are good for linear flows with parallel branches. Once you need loops, retries based on the output, or a conversation that keeps state, the chain becomes hard to read. That is exactly where LangGraph (Part III) takes over.</p>
+</div>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 7</h4>
+    <ul>
+      <li>Everything is a Runnable: invoke, batch, stream and their async versions</li>
+      <li>prompt | model | parser is a RunnableSequence</li>
+      <li>RunnablePassthrough carries input forward; .assign adds keys</li>
+      <li>RunnableParallel (or a dict) runs branches concurrently and returns a dict</li>
+      <li>RunnableLambda and @chain bring ordinary Python into a chain</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 8 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch8">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 08</div>
+    <h2>Retrieval-augmented generation: indexing</h2>
+  </div>
+
+<p>A model knows only what was in its training data. To answer questions about your documents, which it has never seen and which change, you could fine-tune it, or you could fetch the relevant passages at question time and put them in the prompt. The second approach is <strong>retrieval-augmented generation (RAG)</strong>, and it is the most common pattern in LLM applications.</p>
+
+<h3 id="s8-1">8.1 How RAG works</h3>
+
+<p>RAG has an offline stage and an online one:</p>
+
+<pre data-lang="text"><code>INDEXING (once, and whenever documents change)
+  documents → load → split into chunks → embed each chunk → store vectors + text in a vector store
+
+RETRIEVAL + GENERATION (every question)
+  question → embed → find the most similar chunks → put them in the prompt → model answers</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Approach</th><th>Good for</th><th>Weak at</th></tr></thead>
+<tbody>
+<tr><td>Long prompt (paste everything)</td><td>A few documents that fit in the context window</td><td>Cost and latency per question; quality drops when the answer is buried in a long context</td></tr>
+<tr><td>RAG</td><td>Large or changing document sets; citing sources</td><td>Answers depend on retrieving the right chunks</td></tr>
+<tr><td>Fine-tuning</td><td>Style, format, domain vocabulary</td><td>Adding or updating facts; citing sources</td></tr>
+</tbody></table></div>
+
+<p>This chapter builds the index; <a class="xref" href="#ch9">Chapter 9</a> retrieves from it and generates answers. The example data is a set of lecture transcripts from an introductory data science course, as a PDF and a Word file.</p>
+
+<h3 id="s8-2">8.2 Loading documents</h3>
+
+<p>A <strong>document loader</strong> reads a source into <span class="inline-code">Document</span> objects: <span class="inline-code">page_content</span> (the text) plus <span class="inline-code">metadata</span> (source, page number and anything else you add).</p>
+
+<pre data-lang="python"><code>from langchain_community.document_loaders import PyPDFLoader, Docx2txtLoader
+
+pages = PyPDFLoader("Introduction_to_Data_and_Data_Science.pdf").load()   # one Document per page
+print(len(pages), pages[0].metadata)        # {'source': '...pdf', 'page': 0, ...}
+
+docs = Docx2txtLoader("Introduction_to_Data_and_Data_Science.docx").load()  # one Document for the file</code></pre>
+
+<p>PDF text extraction keeps the layout's line breaks, so a sentence arrives as <span class="inline-code">"Let's discuss the not-so-obvious differences \nbetween the terms"</span>. Normalize whitespace before splitting:</p>
+
+<pre data-lang="python"><code>for doc in pages:
+    doc.page_content = " ".join(doc.page_content.split())</code></pre>
+
+<div class="warning"><strong>Watch out:</strong> Loaders live in <span class="inline-code">langchain-community</span>, which is being retired; importing it prints a deprecation warning pointing to standalone integration packages. The loaders still work. Each also needs its parser installed: <span class="inline-code">pypdf</span> for <span class="inline-code">PyPDFLoader</span>, <span class="inline-code">docx2txt</span> for <span class="inline-code">Docx2txtLoader</span>.</div>
+
+<p>Loaders exist for web pages, CSV, HTML, Notion, Google Drive, S3 and many more. Whatever the source, check a few loaded documents by eye: scanned PDFs without a text layer load as empty strings, and tables often come out as jumbled text.</p>
+
+<h3 id="s8-3">8.3 Splitting documents</h3>
+
+<p>Documents are split into <strong>chunks</strong> because:</p>
+
+<ul>
+  <li>An embedding is one vector for the whole text. A vector for a 20-page document is a blur of every topic in it, so it matches no specific question well.</li>
+  <li>Only the retrieved chunks go into the prompt; small, focused chunks keep the prompt short and relevant.</li>
+</ul>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Splitter</th><th>Splits on</th><th>Use for</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">CharacterTextSplitter</span></td><td>One separator you choose</td><td>Simple, predictable text</td></tr>
+<tr><td><span class="inline-code">RecursiveCharacterTextSplitter</span></td><td>Paragraphs, then lines, then sentences, then words, until chunks fit</td><td>The default for prose</td></tr>
+<tr><td><span class="inline-code">MarkdownHeaderTextSplitter</span></td><td>Markdown headings, copying them into metadata</td><td>Structured documents</td></tr>
+<tr><td>Language-aware splitters</td><td>Functions and classes</td><td>Source code</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>from langchain_text_splitters import CharacterTextSplitter
+
+splitter = CharacterTextSplitter(separator=".", chunk_size=500, chunk_overlap=50)
+chunks = splitter.split_documents(docs)
+print(len(chunks), len(chunks[16].page_content))</code></pre>
+
+<p><span class="inline-code">chunk_size</span> is a maximum in characters (not tokens) and <span class="inline-code">chunk_overlap</span> repeats the end of one chunk at the start of the next, so a sentence cut at a boundary still appears whole somewhere.</p>
+
+<div class="warning"><strong>Watch out:</strong> <span class="inline-code">CharacterTextSplitter</span> drops the separator by default, so with <span class="inline-code">separator="."</span> every full stop disappears from your chunks. Pass <span class="inline-code">keep_separator="end"</span>, or use <span class="inline-code">RecursiveCharacterTextSplitter</span>, which is the better default anyway.</div>
+
+<pre data-lang="python"><code>from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100)
+chunks = splitter.split_documents(docs)</code></pre>
+
+<h4>Splitting on structure</h4>
+
+<p>When documents have headings, use them. <span class="inline-code">MarkdownHeaderTextSplitter</span> splits at each heading and records the heading text as metadata, so every chunk knows which course and lecture it came from:</p>
+
+<pre data-lang="python"><code>from langchain_text_splitters import MarkdownHeaderTextSplitter
+
+md_splitter = MarkdownHeaderTextSplitter(headers_to_split_on=[
+    ("#", "Course Title"),
+    ("##", "Lecture Title"),
+])
+sections = md_splitter.split_text(docs[0].page_content)   # text in, Documents out
+print(sections[0].metadata)
+# {'Course Title': 'Introduction to Data and Data Science', 'Lecture Title': 'Analysis vs Analytics'}
+
+for s in sections:
+    s.page_content = " ".join(s.page_content.split())
+chunks = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50).split_documents(sections)</code></pre>
+
+<p>Splitting by structure first and by size second is the pattern to copy: sections stay intact where they can, and long sections are still cut to size, each piece keeping its section's metadata.</p>
+
+<div class="tip"><strong>Tip:</strong> Chunk size is a trade-off you should measure. Around 500–1,000 characters with 10–20% overlap is a common starting point. Smaller chunks match questions more precisely but lose context; larger ones keep context but dilute the match.</div>
+
+<h3 id="s8-4">8.4 Text embeddings</h3>
+
+<p>An <strong>embedding model</strong> turns text into a vector of numbers such that texts with similar meaning get nearby vectors. It is a separate, much cheaper model than the chat model.</p>
+
+<pre data-lang="python"><code>from langchain_openai import OpenAIEmbeddings
+import numpy as np
+
+embedding = OpenAIEmbeddings(model="text-embedding-3-small")
+v1 = embedding.embed_query(chunks[3].page_content)
+v2 = embedding.embed_query(chunks[5].page_content)
+v3 = embedding.embed_query(chunks[18].page_content)
+print(len(v1))                                   # 1536
+
+print(np.dot(v1, v2), np.dot(v1, v3))            # higher = more similar
+print(np.linalg.norm(v1))                        # ≈ 1.0: OpenAI vectors are normalized</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Input</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">embed_query(text)</span></td><td>One string</td><td>The user's question</td></tr>
+<tr><td><span class="inline-code">embed_documents([texts])</span></td><td>Many strings, sent in batches</td><td>Chunks during indexing</td></tr>
+</tbody></table></div>
+
+<p>Because OpenAI's vectors have length 1, the dot product equals the <strong>cosine similarity</strong> (<a class="xref" href="#ch13">Chapter 13</a> explains the metrics). In the course run, two chunks from the same lecture scored 0.88 and chunks from different lectures about 0.80. Note how narrow that range is: absolute similarity values mean little; what matters is the ranking.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Dimensions</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">text-embedding-ada-002</span></td><td>1536</td><td>Older; used in many tutorials</td></tr>
+<tr><td><span class="inline-code">text-embedding-3-small</span></td><td>1536 (can be reduced)</td><td>Cheaper and better than ada-002; a good default</td></tr>
+<tr><td><span class="inline-code">text-embedding-3-large</span></td><td>3072 (can be reduced)</td><td>Best OpenAI quality; more storage per vector</td></tr>
+<tr><td>Open models (<span class="inline-code">all-MiniLM-L6-v2</span>, BGE, E5, …)</td><td>384–1024</td><td>Run locally with <span class="inline-code">sentence-transformers</span>; no API cost</td></tr>
+</tbody></table></div>
+
+<div class="warning"><strong>Watch out:</strong> Index and query with the <strong>same</strong> embedding model. Vectors from different models live in different spaces; comparing them returns rankings that look plausible and are meaningless. If you change the model, re-embed everything.</div>
+
+<h3 id="s8-5">8.5 Storing vectors in Chroma</h3>
+
+<p>A <strong>vector store</strong> keeps each chunk's text, metadata and vector, and finds the nearest vectors to a query quickly. Chroma runs inside your Python process and saves to a local folder, which makes it ideal for development.</p>
+
+<pre data-lang="python"><code>from langchain_chroma import Chroma
+
+vectorstore = Chroma.from_documents(
+    documents=chunks,
+    embedding=embedding,
+    persist_directory="./intro-to-ds-lectures",   # omit for an in-memory store
+)
+
+# Later, or in another process: open the same folder with the same embedding model
+vectorstore = Chroma(persist_directory="./intro-to-ds-lectures", embedding_function=embedding)</code></pre>
+
+<p>Managing what is stored:</p>
+
+<pre data-lang="python"><code>from langchain_core.documents import Document
+
+data = vectorstore.get(include=["documents", "metadatas"])        # everything, with ids
+print(len(data["ids"]))
+
+vectorstore.get(ids=["39135b8a-..."])                             # one record by id
+new_ids = vectorstore.add_documents([Document(page_content="...", metadata={"Lecture Title": "..."})])
+vectorstore.update_document(document_id=new_ids[0], document=Document(page_content="corrected text"))
+vectorstore.delete(ids=new_ids)</code></pre>
+
+<div class="warning"><strong>Watch out:</strong> <span class="inline-code">from_documents</span> and <span class="inline-code">add_documents</span> generate new random ids every time, so running the indexing cell twice stores every chunk twice, and retrieval then returns duplicates. Give chunks stable ids (for example a hash of source and chunk number) and pass <span class="inline-code">ids=</span> so that re-indexing overwrites instead of duplicating.</div>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 8</h4>
+    <ul>
+      <li>RAG = index once (load, split, embed, store), then retrieve and generate per question</li>
+      <li>Clean whitespace after loading; check loaded text by eye</li>
+      <li>Split by structure first, then by size; keep headings as metadata</li>
+      <li>Same embedding model for indexing and querying; only the ranking of similarities matters</li>
+      <li>Use stable ids so re-indexing does not create duplicates</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 9 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch9">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 09</div>
+    <h2>Retrieval-augmented generation: retrieval and generation</h2>
+  </div>
+
+<p>With the index built, each question goes through two steps: find the chunks most likely to contain the answer, then ask the model to answer from those chunks only.</p>
+
+<h3 id="s9-1">9.1 Similarity search</h3>
+
+<pre data-lang="python"><code>vectorstore = Chroma(persist_directory="./intro-to-ds-lectures", embedding_function=embedding)
+
+question = "What programming languages do data scientists use?"
+docs = vectorstore.similarity_search(question, k=5)
+for d in docs:
+    print(d.metadata["Lecture Title"], "|", d.page_content[:80])
+
+scored = vectorstore.similarity_search_with_score(question, k=5)   # (Document, distance) pairs</code></pre>
+
+<p>The question is embedded with the same model and the store returns the <span class="inline-code">k</span> nearest chunks. Chroma's score is a <strong>distance</strong>, so lower is better; other stores return a similarity, where higher is better. Check before you set a threshold.</p>
+
+<p>Metadata filters narrow the search before ranking, which is both faster and more precise when you know where the answer lives:</p>
+
+<pre data-lang="python"><code>vectorstore.similarity_search(question, k=3, filter={"Lecture Title": "Analysis vs Analytics"})</code></pre>
+
+<h3 id="s9-2">9.2 Maximal marginal relevance</h3>
+
+<p>Plain similarity search often returns near-duplicates: five chunks that all say the same thing. <strong>Maximal marginal relevance (MMR)</strong> picks results one at a time, each time choosing the chunk that is relevant to the question but least similar to the chunks already picked.</p>
+
+<pre data-lang="python"><code>docs = vectorstore.max_marginal_relevance_search(
+    question,
+    k=3,               # results to return
+    fetch_k=20,        # candidates to consider (by plain similarity)
+    lambda_mult=0.7,   # 1 = pure relevance, 0 = pure diversity
+)</code></pre>
+
+<p><span class="inline-code">lambda_mult=1</span> gives the same result as ordinary similarity search; values around 0.5–0.7 usually remove the duplicates without dropping relevant chunks.</p>
+
+<h3 id="s9-3">9.3 Retrievers</h3>
+
+<p>A <strong>retriever</strong> is a Runnable that takes a string and returns documents, so it can sit inside a chain. Any vector store becomes one:</p>
+
+<pre data-lang="python"><code>retriever = vectorstore.as_retriever(
+    search_type="mmr",                                # or "similarity", "similarity_score_threshold"
+    search_kwargs={"k": 3, "lambda_mult": 0.7},
+)
+docs = retriever.invoke("What software do data scientists use?")</code></pre>
+
+<p>The retriever interface also covers things that are not vector stores at all: keyword (BM25) search, web search, a SQL query. Combining keyword and vector search (<strong>hybrid search</strong>) helps with names, product codes and other exact terms that embeddings handle poorly.</p>
+
+<h3 id="s9-4">9.4 Stuffing documents into a prompt</h3>
+
+<p>The simplest generation strategy is <strong>stuffing</strong>: put all retrieved chunks into one prompt.</p>
+
+<pre data-lang="python"><code>from langchain_core.prompts import PromptTemplate
+
+TEMPLATE = """Answer the following question:
+{question}
+
+To answer the question, use only the following context:
+{context}
+
+At the end of the response, specify the name of the lecture this context is taken from in the format:
+Resources: *Lecture Title*
+"""
+prompt = PromptTemplate.from_template(TEMPLATE)</code></pre>
+
+<p>Wire it with a dict (which LCEL turns into a <span class="inline-code">RunnableParallel</span>): the retriever fills <span class="inline-code">context</span>, <span class="inline-code">RunnablePassthrough</span> carries the question through.</p>
+
+<pre data-lang="python"><code>from langchain_core.runnables import RunnablePassthrough
+
+chain = {"context": retriever, "question": RunnablePassthrough()} | prompt
+print(chain.invoke("What software do data scientists use?").text)</code></pre>
+
+<p>Printing the prompt shows a problem: <span class="inline-code">context</span> is the Python repr of a list of <span class="inline-code">Document</span> objects, ids and all. It works, but wastes tokens and confuses citations. Format the documents yourself:</p>
+
+<pre data-lang="python"><code>def format_docs(docs):
+    return "\n\n".join(
+        f"[{d.metadata.get('Lecture Title', 'unknown')}]\n{d.page_content}" for d in docs)
+
+chain = {"context": retriever | format_docs, "question": RunnablePassthrough()} | prompt</code></pre>
+
+<h3 id="s9-5">9.5 Generating the answer</h3>
+
+<p>Add the model and a parser, and the RAG chain is complete:</p>
+
+<pre data-lang="python"><code>from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+chat = ChatOpenAI(model="gpt-6-luna", seed=365, max_completion_tokens=1000)
+
+rag_chain = (
+    {"context": retriever | format_docs, "question": RunnablePassthrough()}
+    | prompt
+    | chat
+    | StrOutputParser()
+)
+print(rag_chain.invoke("What software do data scientists use?"))</code></pre>
+
+<div class="warning"><strong>Watch out:</strong> In the course notebook this chain returned an empty string. The model was a reasoning model with <span class="inline-code">max_tokens=250</span>, and the hidden reasoning used the whole budget before any answer text was written (see <a class="xref" href="#ch4">Chapter 4</a>). When a chain returns <span class="inline-code">""</span>, inspect the <span class="inline-code">AIMessage</span> before the parser: a <span class="inline-code">finish_reason</span> of <span class="inline-code">"length"</span> in its <span class="inline-code">response_metadata</span> confirms it.</div>
+
+<p>To return the sources next to the answer, keep the documents in the output:</p>
+
+<pre data-lang="python"><code>from langchain_core.runnables import RunnableParallel
+
+answer_chain = prompt | chat | StrOutputParser()
+rag_with_sources = RunnableParallel(
+    docs=retriever, question=RunnablePassthrough()
+).assign(answer=lambda x: answer_chain.invoke(
+    {"context": format_docs(x["docs"]), "question": x["question"]}))
+
+out = rag_with_sources.invoke("What software do data scientists use?")
+out["answer"], [d.metadata["Lecture Title"] for d in out["docs"]]</code></pre>
+
+<h3 id="s9-6">9.6 Making RAG reliable</h3>
+
+<p>Most RAG failures are retrieval failures: the answer was in your documents, but not in the chunks the model saw. Debug in that order.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>"The context does not mention…" though it does</td><td>Wrong chunks retrieved</td><td>Print retrieved chunks; tune chunk size, k, MMR; add hybrid search</td></tr>
+<tr><td>Answer mixes in outside knowledge</td><td>Prompt allows it</td><td>Say "use only the context; if it is not there, say you don't know"</td></tr>
+<tr><td>Duplicate chunks in context</td><td>Indexed twice</td><td>Stable ids (<a class="xref" href="#ch8">Chapter 8</a>)</td></tr>
+<tr><td>Misses exact names or codes</td><td>Embeddings blur exact terms</td><td>Hybrid keyword + vector search</td></tr>
+<tr><td>Good chunks, wrong ranking</td><td>First-stage ranking is coarse</td><td>Retrieve 20, <strong>rerank</strong> with a cross-encoder model, keep the top 3–5</td></tr>
+<tr><td>Follow-up questions fail ("what about R?")</td><td>Question needs chat history</td><td>Rewrite the question with history before retrieving</td></tr>
+</tbody></table></div>
+
+<p>Build a small evaluation set early: 20–50 real questions with the expected answer and source. Measure whether the right chunk is retrieved (hit rate at k) separately from whether the answer is correct, and rerun it after every change to splitting, embeddings or prompts.</p>
+
+<div class="key-concept">
+  <h4>Retrieval quality caps answer quality</h4>
+  <p>A better model cannot answer from chunks that do not contain the answer. Time spent on loading, splitting and retrieval pays off more than time spent on the generation prompt.</p>
+</div>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 9</h4>
+    <ul>
+      <li>similarity_search returns the k nearest chunks; check whether scores are distances or similarities</li>
+      <li>MMR trades a little relevance for less duplication; lambda_mult=1 is plain similarity</li>
+      <li>A retriever is a Runnable, so it plugs into LCEL</li>
+      <li>Format documents yourself instead of passing Document reprs to the prompt</li>
+      <li>Debug retrieval first; build a small evaluation set</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 10 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch10">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 10</div>
+    <h2>LangGraph: states, nodes and edges</h2>
+  </div>
+
+<p>LCEL chains run left to right, once. Real assistants loop: ask, answer, ask again; call a tool, look at the result, decide what to do next. LangGraph, from the LangChain team, models an application as a <strong>graph</strong>: functions (nodes) that read and update a shared <strong>state</strong>, connected by edges that can branch and loop.</p>
+
+<h3 id="s10-1">10.1 Why graphs</h3>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Need</th><th>LCEL chain</th><th>LangGraph</th></tr></thead>
+<tbody>
+<tr><td>Fixed sequence of steps</td><td>Natural</td><td>Works, more code</td></tr>
+<tr><td>Branch on the model's output</td><td>Awkward (<span class="inline-code">RunnableBranch</span>)</td><td>Conditional edges</td></tr>
+<tr><td>Loops (retry, ask again, agent tool calls)</td><td>Not supported</td><td>Edges can point backwards</td></tr>
+<tr><td>State shared by many steps</td><td>Pass dicts along by hand</td><td>One typed state object</td></tr>
+<tr><td>Pause for a human, resume later, survive restarts</td><td>Not supported</td><td>Checkpointers (<a class="xref" href="#ch12">Chapter 12</a>)</td></tr>
+</tbody></table></div>
+
+<p>The three building blocks:</p>
+
+<ul>
+  <li><strong>State</strong>: a typed dictionary that holds everything the application knows at this moment, usually including the message history.</li>
+  <li><strong>Nodes</strong>: ordinary Python functions. Each receives the current state and returns an <strong>update</strong>: the keys it wants to change.</li>
+  <li><strong>Edges</strong>: which node runs next. A normal edge always goes to the same node; a conditional edge calls a routing function that picks the next node from the state.</li>
+</ul>
+
+<pre data-lang="bash"><code>pip install langgraph langchain-openai</code></pre>
+
+<h3 id="s10-2">10.2 A first graph</h3>
+
+<p>The state is a <span class="inline-code">TypedDict</span>. Here it has a single key, a list of messages:</p>
+
+<pre data-lang="python"><code>from collections.abc import Sequence
+from typing_extensions import TypedDict
+from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_openai import ChatOpenAI
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    messages: Sequence[BaseMessage]
+
+chat = ChatOpenAI(model="gpt-6-luna", seed=365, temperature=0, max_completion_tokens=300)
+
+def chatbot(state: State) -&gt; State:
+    response = chat.invoke(state["messages"])
+    return {"messages": [response]}</code></pre>
+
+<p>A node returns only the keys it changes. Build the graph by registering nodes and connecting them; <span class="inline-code">START</span> and <span class="inline-code">END</span> are the special entry and exit points:</p>
+
+<pre data-lang="python"><code>graph = StateGraph(State)
+graph.add_node("chatbot", chatbot)
+graph.add_edge(START, "chatbot")
+graph.add_edge("chatbot", END)
+
+app = graph.compile()
+result = app.invoke({"messages": [HumanMessage("Could you tell me a grook by Piet Hein?")]})
+result["messages"][-1].pretty_print()</code></pre>
+
+<p><span class="inline-code">compile()</span> checks the graph (no dangling nodes, every node reachable) and returns a <span class="inline-code">CompiledStateGraph</span>. The builder itself is not runnable; the compiled graph is a Runnable, with <span class="inline-code">invoke</span>, <span class="inline-code">stream</span> and <span class="inline-code">batch</span> like any LCEL chain.</p>
+
+<h3 id="s10-3">10.3 Conditional edges and loops</h3>
+
+<p>A console chatbot that keeps going until the user says no needs a loop: ask, answer, ask whether to continue, and either go back or stop.</p>
+
+<pre data-lang="python"><code>def ask_question(state: State) -&gt; State:
+    return {"messages": [HumanMessage(input("What is your question? "))]}
+
+def ask_another_question(state: State) -&gt; State:
+    return {"messages": [HumanMessage(input("Would you like to ask one more question (yes/no)? "))]}
+
+def route(state: State) -&gt; str:
+    if state["messages"][-1].content.strip().lower() == "yes":
+        return "ask_question"
+    return END
+
+graph = StateGraph(State)
+graph.add_node("ask_question", ask_question)
+graph.add_node("chatbot", chatbot)
+graph.add_node("ask_another_question", ask_another_question)
+
+graph.add_edge(START, "ask_question")
+graph.add_edge("ask_question", "chatbot")
+graph.add_edge("chatbot", "ask_another_question")
+graph.add_conditional_edges("ask_another_question", route)
+
+app = graph.compile()
+app.invoke({"messages": []})</code></pre>
+
+<pre data-lang="text"><code>START → ask_question → chatbot → ask_another_question ─┬─ "yes" → ask_question
+                                                        └─ else  → END</code></pre>
+
+<p>The routing function returns the <strong>name</strong> of the next node (or <span class="inline-code">END</span>). Annotate its return type as <span class="inline-code">Literal["ask_question", "__end__"]</span>, or pass a mapping as the third argument, so LangGraph knows the possible targets when it draws or validates the graph.</p>
+
+<div class="warning"><strong>Watch out:</strong> <span class="inline-code">state["messages"]</span> is a list. A routing function that reads <span class="inline-code">state["messages"].content</span> raises <span class="inline-code">AttributeError</span>; read the last message with <span class="inline-code">state["messages"][-1].content</span>. Compare after <span class="inline-code">.strip().lower()</span> as well, since users type "Yes" and "yes ".</div>
+
+<h3 id="s10-4">10.4 Seeing what the graph does</h3>
+
+<pre data-lang="python"><code>print(app.get_graph().draw_ascii())          # needs: pip install grandalf
+png = app.get_graph().draw_mermaid_png()     # image; display it in Jupyter with IPython.display.Image(png)
+
+for step in app.stream({"messages": [HumanMessage("Hi")]}, stream_mode="updates"):
+    print(step)                              # {'chatbot': {'messages': [AIMessage(...)]}}</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th><span class="inline-code">stream_mode</span></th><th>Yields</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">"values"</span></td><td>The full state after each step</td></tr>
+<tr><td><span class="inline-code">"updates"</span></td><td>Only what each node returned, keyed by node name</td></tr>
+<tr><td><span class="inline-code">"messages"</span></td><td>Model tokens as they are generated, for streaming chat UIs</td></tr>
+</tbody></table></div>
+
+<p>LangGraph also stops runaway loops: once a run exceeds its step limit it raises <span class="inline-code">GraphRecursionError</span>. Set the limit per call with <span class="inline-code">app.invoke(..., {"recursion_limit": 50})</span>: low enough to catch a model stuck in a loop, high enough for your longest legitimate run.</p>
+
+<h3 id="s10-5">10.5 Problem: the state forgets</h3>
+
+<p>Run the chatbot above and ask a follow-up: <em>What was my previous question?</em> It has no idea. Each node returns <span class="inline-code">{"messages": [one message]}</span>, and without further instructions LangGraph <strong>replaces</strong> a key's value with what the node returned. After <span class="inline-code">ask_question</span> runs, the history is gone; the model only ever sees the latest message.</p>
+
+<p>The next chapter fixes this with <strong>reducers</strong>, which tell LangGraph how to combine an update with the existing value.</p>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 10</h4>
+    <ul>
+      <li>State is a TypedDict; nodes return partial updates; edges choose the next node</li>
+      <li>compile() validates the graph and returns a Runnable</li>
+      <li>Conditional edges call a routing function that returns a node name or END</li>
+      <li>Read the last message with state["messages"][-1]</li>
+      <li>Without a reducer, each update overwrites the key</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 11 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch11">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 11</div>
+    <h2>Managing messages</h2>
+  </div>
+
+<p>A useful chatbot remembers the conversation, but not forever: history grows with every turn, and each call sends all of it. This chapter covers reducers, which make state accumulate, and the three ways to keep it under control: removing, trimming and summarizing messages.</p>
+
+<h3 id="s11-1">11.1 Reducers and Annotated</h3>
+
+<p>A <strong>reducer</strong> is a function <span class="inline-code">(current_value, update) → new_value</span>. You attach it to a state key with <span class="inline-code">typing.Annotated</span>:</p>
+
+<pre data-lang="python"><code>import operator
+from typing import Annotated
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    steps: Annotated[list[str], operator.add]    # updates are appended: old + new
+    last_node: str                               # no reducer: updates replace</code></pre>
+
+<p>For messages, LangGraph provides <span class="inline-code">add_messages</span>, which is smarter than list concatenation:</p>
+
+<ul>
+  <li>New messages are <strong>appended</strong>.</li>
+  <li>A message with the same <span class="inline-code">id</span> as an existing one <strong>replaces</strong> it (so you can edit history).</li>
+  <li>A <span class="inline-code">RemoveMessage(id=...)</span> <strong>deletes</strong> the message with that id.</li>
+  <li>Dicts and tuples such as <span class="inline-code">("user", "hi")</span> are converted to message objects, and every message gets an id.</li>
+</ul>
+
+<pre data-lang="python"><code>from langgraph.graph import add_messages
+from langchain_core.messages import HumanMessage, AIMessage
+
+history = add_messages(
+    [HumanMessage("Hi! I'm Oscar.", id="1"), AIMessage("Hey, Oscar. How can I assist you?", id="2")],
+    [HumanMessage("Could you summarize today's news?", id="3")],
+)
+print(len(history))      # 3</code></pre>
+
+<h3 id="s11-2">11.2 The MessagesState class</h3>
+
+<p>Because almost every graph needs a message list with this reducer, LangGraph ships it ready-made. Subclass it to add your own keys:</p>
+
+<pre data-lang="python"><code>from langgraph.graph import MessagesState
+
+class State(MessagesState):        # already has: messages: Annotated[list[AnyMessage], add_messages]
+    summary: str</code></pre>
+
+<p>With that one change, the console chatbot from <a class="xref" href="#ch10">Chapter 10</a> remembers the conversation: every node's returned messages are appended, and <span class="inline-code">chatbot</span> sends the whole history to the model.</p>
+
+<pre data-lang="python"><code>class State(MessagesState):
+    pass
+
+def chatbot(state: State):
+    return {"messages": [chat.invoke(state["messages"])]}</code></pre>
+
+<h3 id="s11-3">11.3 Removing messages</h3>
+
+<p>Return <span class="inline-code">RemoveMessage</span> objects from a node to delete messages by id:</p>
+
+<pre data-lang="python"><code>from langchain_core.messages import RemoveMessage
+
+def keep_last_four(state: State):
+    return {"messages": [RemoveMessage(id=m.id) for m in state["messages"][:-4]]}</code></pre>
+
+<p>To clear everything at once, use the special id: <span class="inline-code">RemoveMessage(id=REMOVE_ALL_MESSAGES)</span>, imported from <span class="inline-code">langgraph.graph.message</span>.</p>
+
+<div class="warning"><strong>Watch out:</strong> Do not cut a conversation between an AI message that requests a tool call and the <span class="inline-code">ToolMessage</span> that answers it. Providers reject histories where a tool call has no result, or a result has no call. Remove such pairs together.</div>
+
+<h3 id="s11-4">11.4 Trimming messages</h3>
+
+<p>Removing changes the stored state. <strong>Trimming</strong> leaves the state intact and only shortens what you send to the model on this call, which is usually what you want: full history for the record, a bounded window for the prompt.</p>
+
+<pre data-lang="python"><code>from langchain_core.messages import trim_messages
+from langchain_core.messages.utils import count_tokens_approximately
+
+def chatbot(state: State):
+    window = trim_messages(
+        state["messages"],
+        strategy="last",                 # keep the most recent messages
+        token_counter=count_tokens_approximately,   # or the chat model itself, for exact counts
+        max_tokens=2000,
+        start_on="human",                # never start the window with an orphaned AI reply
+        include_system=True,             # always keep the system message
+    )
+    return {"messages": [chat.invoke(window)]}</code></pre>
+
+<p>Passing <span class="inline-code">token_counter=len</span> counts messages instead of tokens (<span class="inline-code">max_tokens=10</span> then means "last 10 messages").</p>
+
+<h3 id="s11-5">11.5 Summarizing messages</h3>
+
+<p>Trimming forgets old turns entirely. <strong>Summarizing</strong> keeps their gist: when history gets long, ask the model to fold old messages into a running summary, then delete them.</p>
+
+<pre data-lang="python"><code>from langchain_core.messages import SystemMessage, HumanMessage, RemoveMessage
+
+class State(MessagesState):
+    summary: str
+
+def chatbot(state: State):
+    system = SystemMessage(
+        f"Summary of the conversation so far:\n{state.get('summary', '')}\n"
+        "Keep this in mind when you answer.")
+    return {"messages": [chat.invoke([system] + state["messages"])]}
+
+def summarize(state: State):
+    conversation = "\n".join(f"{m.type}: {m.content}" for m in state["messages"])
+    prompt = (
+        "Update the running summary with the new lines of conversation. "
+        "Build on the previous summary instead of repeating it. Respond only with the summary.\n\n"
+        f"Previous summary:\n{state.get('summary', '')}\n\nNew conversation:\n{conversation}")
+    new_summary = chat.invoke([HumanMessage(prompt)]).content
+    keep = 2                                              # keep the last exchange verbatim
+    return {"summary": new_summary,
+            "messages": [RemoveMessage(id=m.id) for m in state["messages"][:-keep]]}
+
+def should_summarize(state: State) -&gt; str:
+    return "summarize" if len(state["messages"]) &gt; 6 else END</code></pre>
+
+<p>Wire <span class="inline-code">chatbot → should_summarize → summarize | END</span>, so summarizing only happens once the history passes a threshold, not on every turn. Each summary call costs one extra model request, and every summary loses some detail; keeping the last exchange verbatim helps follow-up questions.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Technique</th><th>State changes?</th><th>Keeps old information?</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Remove</td><td>Yes</td><td>No</td><td>None</td></tr>
+<tr><td>Trim</td><td>No (only the prompt)</td><td>No (in the prompt)</td><td>None</td></tr>
+<tr><td>Summarize</td><td>Yes</td><td>As a summary</td><td>One extra model call when triggered</td></tr>
+</tbody></table></div>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 11</h4>
+    <ul>
+      <li>A reducer decides how updates combine with state; attach it with Annotated</li>
+      <li>add_messages appends, replaces by id, and deletes via RemoveMessage</li>
+      <li>Subclass MessagesState to get a ready-made message list</li>
+      <li>Trim what you send; remove or summarize what you store</li>
+      <li>Never separate a tool call from its result</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 12 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch12">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 12</div>
+    <h2>Persistence, memory and human-in-the-loop</h2>
+  </div>
+
+<p>So far, every <span class="inline-code">invoke</span> starts from an empty state, and the conversation lives only while the Python call runs. <strong>Checkpointers</strong> save the state after every step, which gives you memory across calls, conversation threads, a full history you can inspect and rewind, and the ability to pause a graph and resume it later.</p>
+
+<h3 id="s12-1">12.1 Checkpointers and threads</h3>
+
+<p>Pass a checkpointer to <span class="inline-code">compile</span>, and a <strong>thread id</strong> to each call. All calls with the same thread id continue the same conversation; a different id starts a fresh one.</p>
+
+<pre data-lang="python"><code>from langgraph.checkpoint.memory import InMemorySaver
+
+app = graph.compile(checkpointer=InMemorySaver())
+
+alice = {"configurable": {"thread_id": "alice"}}
+bob = {"configurable": {"thread_id": "bob"}}
+
+app.invoke({"messages": [HumanMessage("Hi, I'm Alice.")]}, alice)
+app.invoke({"messages": [HumanMessage("Hi, I'm Bob.")]}, bob)
+out = app.invoke({"messages": [HumanMessage("What's my name?")]}, alice)
+print(out["messages"][-1].content)       # Alice</code></pre>
+
+<p>You now send only the <strong>new</strong> message on each call; the checkpointer restores the rest of the state, and the <span class="inline-code">add_messages</span> reducer appends to it. That replaces the hand-written <span class="inline-code">input()</span> loop from <a class="xref" href="#ch10">Chapter 10</a>: a web server receives a message, calls <span class="inline-code">invoke</span> with the user's thread id, and returns the reply.</p>
+
+<h3 id="s12-2">12.2 The StateSnapshot</h3>
+
+<pre data-lang="python"><code>snap = app.get_state(alice)
+snap.values          # the current state: {'messages': [...], 'summary': ...}
+snap.next            # nodes that will run next; () when the run finished
+snap.config          # includes the checkpoint_id of this snapshot
+snap.metadata        # {'source': 'loop', 'step': 3, 'writes': {...}, ...}
+snap.created_at
+
+for s in app.get_state_history(alice):           # newest first
+    print(s.metadata["step"], s.next, len(s.values.get("messages", [])))</code></pre>
+
+<p>There is one checkpoint per step. The history of a single run reads, oldest first: step −1 with <span class="inline-code">next=('__start__',)</span> (the input arriving), step 0 before the first node, then one checkpoint after each node, ending with an empty <span class="inline-code">next</span>.</p>
+
+<h4>Editing and rewinding</h4>
+
+<pre data-lang="python"><code>app.update_state(alice, {"messages": [HumanMessage("Actually, call me Ally.")]})   # goes through the reducers
+
+past = list(app.get_state_history(alice))[3]     # an earlier checkpoint
+app.invoke(None, past.config)                    # re-run from there: creates a new branch of history</code></pre>
+
+<p>Passing <span class="inline-code">None</span> as the input means "continue from the saved state" rather than "start with new input".</p>
+
+<h3 id="s12-3">12.3 Saving to SQLite</h3>
+
+<p><span class="inline-code">InMemorySaver</span> is lost when the process exits. For state that survives restarts, use a database-backed checkpointer:</p>
+
+<pre data-lang="bash"><code>pip install langgraph-checkpoint-sqlite</code></pre>
+
+<pre data-lang="python"><code>import sqlite3
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+con = sqlite3.connect("langgraph.db", check_same_thread=False)
+app = graph.compile(checkpointer=SqliteSaver(con))
+
+config = {"configurable": {"thread_id": "1"}}
+app.invoke({"messages": [HumanMessage("Remember: my car is a 2014 Corolla.")]}, config)
+# restart Python, rebuild the graph with the same database: thread "1" carries on</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Checkpointer</th><th>Package</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">InMemorySaver</span></td><td><span class="inline-code">langgraph</span></td><td>Tests, notebooks</td></tr>
+<tr><td><span class="inline-code">SqliteSaver</span> / <span class="inline-code">AsyncSqliteSaver</span></td><td><span class="inline-code">langgraph-checkpoint-sqlite</span></td><td>Single-process apps, local tools</td></tr>
+<tr><td><span class="inline-code">PostgresSaver</span> / <span class="inline-code">AsyncPostgresSaver</span></td><td><span class="inline-code">langgraph-checkpoint-postgres</span></td><td>Production with several workers</td></tr>
+</tbody></table></div>
+
+<div class="tip"><strong>Tip:</strong> <span class="inline-code">check_same_thread=False</span> lets the SQLite connection be used from LangGraph's worker threads. For async apps use <span class="inline-code">AsyncSqliteSaver</span> instead of sharing a sync connection.</div>
+
+<h3 id="s12-4">12.4 Short-term and long-term memory</h3>
+
+<p>Checkpointers give <strong>short-term (thread-level) memory</strong>: everything inside one conversation. Saving them to SQLite makes them durable, but they are still per thread; Alice's second conversation starts empty.</p>
+
+<p>For facts that should carry across threads, such as a user's preferences, LangGraph has a separate <strong>store</strong>: a key-value database namespaced by, for example, user id, that any node can read and write.</p>
+
+<pre data-lang="python"><code>from typing_extensions import TypedDict
+from langgraph.store.memory import InMemoryStore
+from langgraph.runtime import Runtime
+
+class Context(TypedDict):
+    user_id: str
+
+store = InMemoryStore()
+store.put(("users", "alice"), "preferences", {"tone": "brief", "language": "English"})
+
+def chatbot(state: State, runtime: Runtime[Context]):
+    item = runtime.store.get(("users", runtime.context["user_id"]), "preferences")
+    prefs = item.value if item else {}
+    system = SystemMessage(f"User preferences: {prefs}")
+    return {"messages": [chat.invoke([system] + state["messages"])]}
+
+graph = StateGraph(State, context_schema=Context)
+# ... add nodes and edges as before ...
+app = graph.compile(checkpointer=InMemorySaver(), store=store)
+app.invoke({"messages": [HumanMessage("Explain RAG.")]},
+           {"configurable": {"thread_id": "new-thread"}}, context={"user_id": "alice"})</code></pre>
+
+<p>Whether memory works also depends on what you keep in it: storing every message forever is expensive and noisy. Combine a checkpointer with summarizing (<a class="xref" href="#ch11">Chapter 11</a>), and store only distilled facts long term.</p>
+
+<h3 id="s12-5">12.5 Human-in-the-loop with interrupt</h3>
+
+<p>The <span class="inline-code">input()</span> calls in earlier chapters block the process, which does not work in a web app. With a checkpointer, a node can instead <strong>pause</strong> the graph with <span class="inline-code">interrupt</span>, return control to the caller, and resume when the caller supplies a value:</p>
+
+<pre data-lang="python"><code>from langgraph.types import interrupt, Command
+
+def approve(state: State):
+    decision = interrupt({"question": "Send this reply?", "draft": state["messages"][-1].content})
+    if decision != "yes":
+        return {"messages": [HumanMessage("Rewrite the reply to be more polite.")]}
+    return {}
+
+app = graph.compile(checkpointer=InMemorySaver())
+config = {"configurable": {"thread_id": "t1"}}
+
+result = app.invoke({"messages": [HumanMessage("Reply to the customer")]}, config)
+print(result["__interrupt__"])                     # the payload passed to interrupt()
+app.invoke(Command(resume="yes"), config)          # continues inside approve(); interrupt() returns "yes"</code></pre>
+
+<p>When the graph resumes, the interrupted node runs again from its first line, and <span class="inline-code">interrupt()</span> returns the resume value instead of pausing. Keep code before an <span class="inline-code">interrupt</span> free of side effects (or idempotent), because it runs twice.</p>
+
+<h3 id="s12-6">12.6 From chatbot to agent</h3>
+
+<p>An <strong>agent</strong> is the same kind of graph with one more ingredient: the model can request <strong>tool calls</strong>, a node runs them, and an edge loops back to the model until it answers without asking for a tool.</p>
+
+<pre data-lang="python"><code>from langchain_core.tools import tool
+from langgraph.prebuilt import ToolNode, tools_condition
+
+@tool
+def search_courses(query: str) -&gt; str:
+    """Search the course catalogue and return matching course titles."""
+    return "Introduction to Data Science; Python for Data Analysis"
+
+tools = [search_courses]
+model = chat.bind_tools(tools)                       # the model now sees the tool schema
+
+def agent(state: MessagesState):
+    return {"messages": [model.invoke(state["messages"])]}
+
+graph = StateGraph(MessagesState)
+graph.add_node("agent", agent)
+graph.add_node("tools", ToolNode(tools))
+graph.add_edge(START, "agent")
+graph.add_conditional_edges("agent", tools_condition)  # tool call requested → "tools", else → END
+graph.add_edge("tools", "agent")
+app = graph.compile(checkpointer=InMemorySaver())</code></pre>
+
+<p>For the common case, LangChain's <span class="inline-code">create_agent(model, tools=...)</span> builds this loop for you on top of LangGraph. Everything in Part III still applies: state, reducers, trimming, checkpointers and interrupts (for example, asking a human before a tool with side effects runs).</p>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 12</h4>
+    <ul>
+      <li>A checkpointer saves state after every step; thread_id selects the conversation</li>
+      <li>With a checkpointer, send only the new message each call</li>
+      <li>get_state / get_state_history inspect checkpoints; update_state and replay edit and rewind</li>
+      <li>SQLite or Postgres checkpointers survive restarts; a store holds cross-thread memory</li>
+      <li>interrupt + Command(resume=...) pause for a human; the node re-runs on resume</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 13 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch13">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 13</div>
+    <h2>Vector spaces and vector databases</h2>
+  </div>
+
+<p><a class="xref" href="#ch8">Chapter 8</a> stored embeddings in Chroma without asking how a database finds "the nearest vectors" among millions. This chapter covers what a vector database is, how distance is measured, and the index structures that make search fast enough for production.</p>
+
+<h3 id="s13-1">13.1 SQL, NoSQL and vector databases</h3>
+
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Relational (SQL)</th><th>NoSQL (document, key-value)</th><th>Vector database</th></tr></thead>
+<tbody>
+<tr><td>Stores</td><td>Rows in tables with a fixed schema</td><td>JSON documents, key-value pairs</td><td>Vectors plus metadata (and often the source text)</td></tr>
+<tr><td>Query</td><td>Exact matches, joins, aggregates</td><td>Lookups by key or field</td><td>"Give me the k items most similar to this vector"</td></tr>
+<tr><td>Answer</td><td>Rows that match exactly</td><td>Documents that match</td><td>A ranked list with similarity scores; approximate by design</td></tr>
+<tr><td>Example</td><td>PostgreSQL, MySQL</td><td>MongoDB, DynamoDB, Redis</td><td>Pinecone, Qdrant, Weaviate, Milvus, Chroma</td></tr>
+</tbody></table></div>
+
+<p>A keyword search for <em>affordable laptop for students</em> misses a product described as <em>budget notebook ideal for college</em>. Their embeddings are close, so a vector search finds it. That is <strong>semantic search</strong>: matching by meaning instead of by shared words.</p>
+
+<p>The line between the categories is blurring. PostgreSQL has the <span class="inline-code">pgvector</span> extension, and Elasticsearch, OpenSearch, MongoDB and Redis all offer vector indexes. If you already run one of them and have a few million vectors or fewer, adding vectors there avoids a new system to operate.</p>
+
+<h3 id="s13-2">13.2 Vector spaces and high-dimensional data</h3>
+
+<p>An embedding with 1,536 numbers is a point in a 1,536-dimensional space. Nobody can picture that, but the geometry behaves like the 2-D case in the ways that matter: each dimension is an axis, and texts with related meaning land near each other.</p>
+
+<pre data-lang="python"><code>import numpy as np
+
+# Toy 3-D "embeddings": [animal-ness, size, domestic-ness]
+words = {
+    "cat":   np.array([0.9, 0.2, 0.9]),
+    "dog":   np.array([0.9, 0.4, 0.9]),
+    "tiger": np.array([0.9, 0.7, 0.1]),
+    "car":   np.array([0.0, 0.6, 0.5]),
+}</code></pre>
+
+<p>Real embedding dimensions do not have human-readable meanings like these; meaning is spread across all of them. Two properties of high dimensions affect search:</p>
+
+<ul>
+  <li><strong>Distances bunch together.</strong> In very high dimensions, the nearest and farthest points of a random dataset are at similar distances. Embeddings are not random, so search still works, but it is one reason similarity scores fall in a narrow band (<a class="xref" href="#ch8">Chapter 8</a> saw 0.80 versus 0.88).</li>
+  <li><strong>Exhaustive search gets expensive.</strong> Comparing a query to every stored vector costs (number of vectors × dimensions) multiplications: 10 million × 1,536 is 15 billion per query.</li>
+</ul>
+
+<h3 id="s13-3">13.3 Distance metrics</h3>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Metric</th><th>Formula (for vectors a, b)</th><th>Range</th><th>Better is</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Euclidean (L2)</td><td>√Σ(aᵢ − bᵢ)²</td><td>0 to ∞</td><td>Lower</td><td>Straight-line distance; sensitive to vector length</td></tr>
+<tr><td>Cosine similarity</td><td>(a · b) / (‖a‖ ‖b‖)</td><td>−1 to 1</td><td>Higher</td><td>Angle only, ignores length; the usual choice for text</td></tr>
+<tr><td>Dot product</td><td>Σ aᵢ bᵢ</td><td>−∞ to ∞</td><td>Higher</td><td>Angle and length; fastest to compute</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>def euclidean(a, b): return np.linalg.norm(a - b)
+def cosine(a, b):    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+for w in ["dog", "tiger", "car"]:
+    print(w, round(cosine(words["cat"], words[w]), 3), round(euclidean(words["cat"], words[w]), 3))
+# dog 0.989 0.2      ← closest by both measures
+# tiger 0.705 0.943
+# car 0.566 1.063</code></pre>
+
+<div class="key-concept">
+  <h4>Normalize, and the metrics agree</h4>
+  <p>For vectors of length 1, cosine similarity equals the dot product, and Euclidean distance is √(2 − 2·cosine), so all three rank results identically. OpenAI and most sentence-transformer models output (or can output) normalized vectors. Use the metric the embedding model's documentation recommends, which is usually cosine.</p>
+</div>
+
+<h3 id="s13-4">13.4 Approximate nearest-neighbour indexes</h3>
+
+<p>Exact search compares the query with every vector. Vector databases instead use <strong>approximate nearest neighbour (ANN)</strong> indexes, which check a small fraction of the vectors and return almost the same results much faster. The trade-off is measured as <strong>recall</strong>: the share of the true top k that the index returns.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Index</th><th>Idea</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+<tbody>
+<tr><td>Flat (brute force)</td><td>Compare with everything</td><td>Exact; no build time</td><td>Too slow beyond about a million vectors</td></tr>
+<tr><td>IVF (inverted file)</td><td>Cluster vectors; search only the few clusters nearest the query</td><td>Fast, compact</td><td>Must be trained on the data; recall drops for queries near cluster borders</td></tr>
+<tr><td>HNSW</td><td>A layered graph of neighbours; greedy walk from coarse to fine layers</td><td>Excellent recall and speed; the most common default</td><td>High memory use; slower to build</td></tr>
+<tr><td>PQ (product quantization)</td><td>Compress each vector into a few bytes</td><td>10–50× less memory</td><td>Lower accuracy; often combined with IVF and a re-check</td></tr>
+<tr><td>DiskANN and similar</td><td>Graph index stored on SSD</td><td>Billions of vectors on one machine</td><td>More engineering; higher latency than RAM</td></tr>
+</tbody></table></div>
+
+<p>Most databases expose a few knobs: for HNSW, <span class="inline-code">M</span> (links per node) and <span class="inline-code">ef_search</span> (how many candidates to explore). Higher values mean better recall and slower queries. Managed services such as Pinecone choose and tune the index for you.</p>
+
+<h3 id="s13-5">13.5 Choosing a vector database</h3>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Type</th><th>Good fit</th></tr></thead>
+<tbody>
+<tr><td>Chroma</td><td>Embedded library or server</td><td>Prototypes, notebooks, small apps</td></tr>
+<tr><td>FAISS</td><td>Library (no database features)</td><td>Research, batch jobs, custom systems</td></tr>
+<tr><td>pgvector</td><td>PostgreSQL extension</td><td>You already run Postgres; want SQL joins and transactions</td></tr>
+<tr><td>Pinecone</td><td>Fully managed, serverless</td><td>No operations work; scale without tuning</td></tr>
+<tr><td>Qdrant, Weaviate, Milvus</td><td>Open source, self-hosted or managed</td><td>Control over hosting, rich filtering, hybrid search</td></tr>
+</tbody></table></div>
+
+<p>Questions that decide it: how many vectors (thousands, millions, billions), whether you need metadata filtering and keyword search alongside vectors, who will operate it, where the data may live, and cost at your query volume.</p>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 13</h4>
+    <ul>
+      <li>Vector databases rank by similarity; their answers are approximate by design</li>
+      <li>Cosine is the usual metric for text; for normalized vectors all metrics rank the same</li>
+      <li>Exhaustive search scales with vectors × dimensions; ANN indexes avoid it</li>
+      <li>HNSW is the common default: high recall, high memory</li>
+      <li>If you already run Postgres or a search engine, check its vector support first</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 14 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch14">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 14</div>
+    <h2>Pinecone</h2>
+  </div>
+
+<p>Pinecone is a managed vector database: you create an index through an API, send it vectors, and query it, with no servers to run. This chapter walks through the whole lifecycle with the Python SDK and a real dataset.</p>
+
+<h3 id="s14-1">14.1 Account, API key and connecting</h3>
+
+<p>Sign up at pinecone.io; the free Starter plan is enough for this course. Copy the API key from the console into <span class="inline-code">.env</span>:</p>
+
+<pre data-lang="bash"><code>pip install pinecone sentence-transformers datasets python-dotenv
+echo 'PINECONE_API_KEY=pcsk_...' &gt;&gt; .env</code></pre>
+
+<pre data-lang="python"><code>import os
+from dotenv import load_dotenv
+from pinecone import Pinecone
+
+load_dotenv()
+pc = Pinecone(api_key=os.environ["PINECONE_API_KEY"])
+print(pc.list_indexes().names())</code></pre>
+
+<p>The package is called <span class="inline-code">pinecone</span>. Older tutorials install <span class="inline-code">pinecone-client</span> and call <span class="inline-code">pinecone.init(...)</span>; that API was removed.</p>
+
+<h3 id="s14-2">14.2 Creating and deleting an index</h3>
+
+<p>An <strong>index</strong> holds vectors of one fixed dimension compared with one metric. Both must match your embedding model and cannot be changed later.</p>
+
+<pre data-lang="python"><code>from pinecone import ServerlessSpec
+
+INDEX = "my-index"
+if not pc.has_index(INDEX):
+    pc.create_index(
+        name=INDEX,
+        dimension=384,                    # all-MiniLM-L6-v2 produces 384 numbers
+        metric="cosine",
+        spec=ServerlessSpec(cloud="aws", region="us-east-1"),
+    )
+index = pc.Index(INDEX)
+print(index.describe_index_stats())       # dimension, total vector count, per-namespace counts
+
+# pc.delete_index(INDEX)                  # permanent: deletes all its vectors</code></pre>
+
+<p><strong>Serverless</strong> indexes scale automatically and bill for storage and the reads and writes you use. The free plan limits you to a few indexes in one region, so delete experiments you no longer need.</p>
+
+<h3 id="s14-3">14.3 Upserting vectors</h3>
+
+<p><strong>Upsert</strong> inserts a vector, or overwrites it if the id already exists. Each record has an <span class="inline-code">id</span>, its <span class="inline-code">values</span> and optional <span class="inline-code">metadata</span>:</p>
+
+<pre data-lang="python"><code>index.upsert(vectors=[
+    {"id": "a", "values": [0.1] * 384, "metadata": {"genre": "drama", "year": 2019}},
+    {"id": "b", "values": [0.2] * 384, "metadata": {"genre": "comedy", "year": 2021}},
+], namespace="demo")
+
+index.fetch(ids=["a"], namespace="demo")
+index.update(id="a", set_metadata={"year": 2020}, namespace="demo")
+index.delete(ids=["b"], namespace="demo")</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Namespace</td><td>A partition inside an index. Queries search one namespace. Use one per tenant or dataset</td></tr>
+<tr><td>Metadata</td><td>Key-value data stored with the vector (strings, numbers, booleans, lists of strings); used for filtering and display</td></tr>
+<tr><td>Id</td><td>Your string key. Upserting the same id overwrites, which makes re-indexing safe</td></tr>
+</tbody></table></div>
+
+<div class="warning"><strong>Watch out:</strong> Writes are eventually consistent: a vector you just upserted may not appear in a query for a moment. Do not assert on query results immediately after an upsert in tests; poll <span class="inline-code">describe_index_stats()</span> first.</div>
+
+<h3 id="s14-4">14.4 Embedding and upserting a real dataset</h3>
+
+<p>FineWeb is a large dataset of cleaned web pages published on Hugging Face. Stream a sample instead of downloading terabytes:</p>
+
+<pre data-lang="python"><code>from datasets import load_dataset
+
+fw = load_dataset("HuggingFaceFW/fineweb", name="sample-10BT", split="train", streaming=True)
+rows = list(fw.take(1000))
+print(rows[0].keys())          # 'text', 'id', 'url', 'language', 'token_count', ...</code></pre>
+
+<p>Embed with an open sentence-transformer model, which runs locally and costs nothing per call:</p>
+
+<pre data-lang="python"><code>from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("all-MiniLM-L6-v2")              # 384 dimensions
+texts = [r["text"][:2000] for r in rows]                    # the model reads about 256 tokens anyway
+vectors = model.encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=True)</code></pre>
+
+<p>Upsert in batches; one request per vector is slow, and one huge request exceeds the size limit:</p>
+
+<pre data-lang="python"><code>def batches(items, size=100):
+    for i in range(0, len(items), size):
+        yield items[i:i + size]
+
+records = [
+    {"id": r["id"], "values": v.tolist(),
+     "metadata": {"url": r["url"], "text": r["text"][:500]}}   # keep metadata small
+    for r, v in zip(rows, vectors)
+]
+for batch in batches(records):
+    index.upsert(vectors=batch, namespace="fineweb")</code></pre>
+
+<div class="tip"><strong>Tip:</strong> Store a short snippet and a pointer (URL, document id) in metadata, not the whole document. Pinecone limits metadata per record (about 40 KB), and everything in metadata is returned with every match.</div>
+
+<h3 id="s14-5">14.5 Querying and filtering</h3>
+
+<p>Embed the query with the <strong>same</strong> model, then ask for the top k:</p>
+
+<pre data-lang="python"><code>q = model.encode("how do volcanoes form?", normalize_embeddings=True).tolist()
+res = index.query(vector=q, top_k=5, include_metadata=True, namespace="fineweb")
+for m in res.matches:
+    print(round(m.score, 3), m.metadata["url"])</code></pre>
+
+<p>Filters use a MongoDB-like syntax and are applied during the search, so you still get <span class="inline-code">top_k</span> results that all match:</p>
+
+<pre data-lang="python"><code>index.query(vector=q, top_k=5, include_metadata=True, namespace="demo",
+            filter={"genre": {"$eq": "drama"}, "year": {"$gte": 2019}})</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Operator</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">$eq</span>, <span class="inline-code">$ne</span></td><td>Equal, not equal</td></tr>
+<tr><td><span class="inline-code">$gt</span>, <span class="inline-code">$gte</span>, <span class="inline-code">$lt</span>, <span class="inline-code">$lte</span></td><td>Numeric comparisons</td></tr>
+<tr><td><span class="inline-code">$in</span>, <span class="inline-code">$nin</span></td><td>In / not in a list</td></tr>
+<tr><td><span class="inline-code">$exists</span></td><td>Field present</td></tr>
+<tr><td><span class="inline-code">$and</span>, <span class="inline-code">$or</span></td><td>Combine conditions</td></tr>
+</tbody></table></div>
+
+<p>Pinecone can also embed for you (<strong>integrated inference</strong>: create the index with a hosted embedding model and upsert raw text), and supports sparse vectors for hybrid keyword + semantic search. The flow in this chapter, embedding yourself, works with any model and any database.</p>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 14</h4>
+    <ul>
+      <li>An index has a fixed dimension and metric that must match the embedding model</li>
+      <li>Upsert = insert or overwrite by id; batch around 100 records per request</li>
+      <li>Namespaces partition an index; metadata enables filters and display</li>
+      <li>Embed queries with the same model used for the data</li>
+      <li>Writes are eventually consistent; keep metadata small</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 15 -->
+<!-- ============================================================ -->
+<div class="chapter" id="ch15">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 15</div>
+    <h2>Semantic search: a case study</h2>
+  </div>
+
+<p>This chapter puts Part IV together: a search box for a catalogue of data science courses that understands what learners mean, not just which words they type. It then looks at how the same building blocks drive recommendations, image search and biomedical research.</p>
+
+<h3 id="s15-1">15.1 The problem and the data</h3>
+
+<p>Learners type queries like <em>I want to predict house prices</em> or <em>clean messy spreadsheets</em>. Course titles say <em>Linear Regression in Python</em> and <em>Data Preprocessing with Pandas</em>. Keyword search finds nothing; semantic search should find both.</p>
+
+<p>The data is two CSV files: one row per course (id, name, URL slug, technology, topic, description) and one row per course section (course id, section id, title, description). The column names below are illustrative; adapt them to your own export.</p>
+
+<pre data-lang="python"><code>import pandas as pd
+
+courses = pd.read_csv("courses.csv")
+sections = pd.read_csv("course_sections.csv")
+print(courses.columns.tolist())
+# ['course_id', 'course_name', 'course_slug', 'course_technology', 'course_description', 'course_topic']</code></pre>
+
+<p>Files exported from Excel on Windows are often not UTF-8; if text shows <span class="inline-code">Ã©</span> where <span class="inline-code">é</span> should be, read with <span class="inline-code">encoding="cp1252"</span>. Check a few rows by eye either way.</p>
+
+<h3 id="s15-2">15.2 Preprocessing and embedding</h3>
+
+<p>An embedding model sees one string per record, so combine the fields that carry meaning into one text, with labels so the model knows what each part is:</p>
+
+<pre data-lang="python"><code>def to_text(row):
+    return (f"{row['course_name']}: {row['course_description']} "
+            f"Technology: {row['course_technology']}. Topic: {row['course_topic']}.")
+
+courses["combined"] = courses.apply(to_text, axis=1)</code></pre>
+
+<p>Create the index, embed and upsert, keeping the display fields as metadata:</p>
+
+<pre data-lang="python"><code>from sentence_transformers import SentenceTransformer
+from pinecone import Pinecone, ServerlessSpec
+
+model = SentenceTransformer("multi-qa-distilbert-cos-v1")     # tuned for question → passage search; 768 dims
+pc = Pinecone(api_key=os.environ["PINECONE_API_KEY"])
+if not pc.has_index("courses"):
+    pc.create_index("courses", dimension=768, metric="cosine",
+                    spec=ServerlessSpec(cloud="aws", region="us-east-1"))
+index = pc.Index("courses")
+
+vectors = model.encode(courses["combined"].tolist(), normalize_embeddings=True)
+index.upsert(vectors=[
+    {"id": str(row.course_id), "values": vec.tolist(),
+     "metadata": {"name": row.course_name, "slug": row.course_slug, "technology": row.course_technology}}
+    for row, vec in zip(courses.itertuples(), vectors)
+])</code></pre>
+
+<h3 id="s15-3">15.3 Querying, and checking the results</h3>
+
+<pre data-lang="python"><code>def search(query, k=5, min_score=0.3, **flt):
+    q = model.encode(query, normalize_embeddings=True).tolist()
+    res = index.query(vector=q, top_k=k, include_metadata=True, filter=flt or None)
+    return [(round(m.score, 3), m.metadata["name"]) for m in res.matches if m.score &gt;= min_score]
+
+search("I want to predict house prices")
+search("clean messy spreadsheets", technology={"$eq": "Python"})</code></pre>
+
+<p>A score threshold drops weak matches, so a query about something the catalogue does not cover returns nothing instead of five random courses. There is no universal threshold; look at the scores for 20 or so real queries and pick the value that separates good from bad matches.</p>
+
+<div class="tip"><strong>Tip:</strong> Judge semantic search by reading results, not scores. Write down a dozen queries with the courses a human would expect, and check the top 3 after every change to the text template, the model or the data.</div>
+
+<h3 id="s15-4">15.4 Updating the index and searching sections</h3>
+
+<p>Catalogues change. Because upsert overwrites by id, updating a course is the same call as adding one: rebuild its text, re-embed, upsert with the same id. Delete retired courses by id. If you change the <strong>embedding model</strong>, create a new index and re-embed everything, then switch queries over.</p>
+
+<p>Course-level vectors blur long courses together. Embedding each <strong>section</strong> separately gives precise matches and lets you link straight to the right lesson:</p>
+
+<pre data-lang="python"><code>sections = sections.merge(courses[["course_id", "course_name", "course_slug"]], on="course_id")
+sections["combined"] = sections.apply(
+    lambda r: f"{r.course_name} – {r.section_name}: {r.section_description}", axis=1)
+
+vecs = model.encode(sections["combined"].tolist(), normalize_embeddings=True)
+index.upsert(vectors=[
+    {"id": f"{r.course_id}-{r.section_id}", "values": v.tolist(),
+     "metadata": {"course": r.course_name, "section": r.section_name, "slug": r.course_slug}}
+    for r, v in zip(sections.itertuples(), vecs)
+], namespace="sections")</code></pre>
+
+<p>Composite ids (<span class="inline-code">course-section</span>) keep ids unique and make it easy to delete all sections of a course. To show each course once, query more sections than you need (say 20) and group the matches by course.</p>
+
+<h3 id="s15-5">15.5 Choosing the embedding model</h3>
+
+<p>The course compared models on the same queries. The results generalize:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Dims</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><span class="inline-code">all-MiniLM-L6-v2</span></td><td>384</td><td>Very fast, small; a solid baseline</td></tr>
+<tr><td><span class="inline-code">multi-qa-distilbert-cos-v1</span>, <span class="inline-code">multi-qa-mpnet-base-dot-v1</span></td><td>768</td><td>Trained on question–answer pairs; better when queries are questions and records are descriptions</td></tr>
+<tr><td>Raw <span class="inline-code">bert-base-uncased</span> (mean of token vectors)</td><td>768</td><td>Poor for similarity: BERT was not trained to place similar sentences close together</td></tr>
+<tr><td>OpenAI <span class="inline-code">text-embedding-3-small</span></td><td>1536</td><td>Strong general quality; API cost and data leaves your network</td></tr>
+</tbody></table></div>
+
+<div class="key-concept">
+  <h4>Use models trained for similarity</h4>
+  <p>Sentence-transformer models are BERT-family encoders fine-tuned on pairs of related texts so that their vectors work with cosine similarity. A plain BERT checkpoint has the same architecture but was never trained for this, and its raw embeddings rank results poorly. Check a model's card for what it was trained to do before using it for search.</p>
+</div>
+
+<h3 id="s15-6">15.6 Beyond text search</h3>
+
+<p>The same pattern, embed items and find nearest neighbours, powers many systems:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Application</th><th>What is embedded</th><th>Query</th></tr></thead>
+<tbody>
+<tr><td>Recommendation engines</td><td>Products, articles or songs; also users, from what they interacted with</td><td>"Items near this item" (more like this) or "items near this user"</td></tr>
+<tr><td>Semantic image search</td><td>Images, with a multimodal model such as CLIP that puts images and text in one space</td><td>Text ("red sneakers on a beach") or another image</td></tr>
+<tr><td>Biomedical research</td><td>Protein sequences, molecules, papers, patient records</td><td>Similar compounds for drug discovery, related studies, similar cases</td></tr>
+<tr><td>Deduplication and fraud</td><td>Documents, transactions, accounts</td><td>Near-duplicates above a similarity threshold</td></tr>
+<tr><td>RAG (<a class="xref" href="#ch8">Chapters 8–9</a>)</td><td>Document chunks</td><td>The user's question</td></tr>
+</tbody></table></div>
+
+<pre data-lang="python"><code>from sentence_transformers import SentenceTransformer
+from PIL import Image
+
+clip = SentenceTransformer("clip-ViT-B-32")                  # images and text in one 512-d space
+img_vecs = clip.encode([Image.open(p) for p in ["beach.jpg", "office.jpg"]], normalize_embeddings=True)
+txt_vec = clip.encode("a sunny day by the sea", normalize_embeddings=True)
+print(img_vecs @ txt_vec)                                    # the beach photo scores highest</code></pre>
+
+<div class="tip"><strong>Tip:</strong> You have now seen every piece of a production RAG system: a model API (Part I), prompts, parsers and chains (Part II), a stateful graph around them (Part III), and a vector database to retrieve from (Part IV). A good next project combines them: index your own documents in Pinecone, retrieve with a LangChain retriever (<span class="inline-code">langchain-pinecone</span> provides <span class="inline-code">PineconeVectorStore</span>), and serve answers from a LangGraph app with memory and a human approval step.</div>
+
+  <div class="chapter-summary">
+    <h4>Key Takeaways — Chapter 15</h4>
+    <ul>
+      <li>Combine the meaningful fields into one labelled text per record before embedding</li>
+      <li>Read results for real queries; choose a score threshold from data</li>
+      <li>Upsert by stable id to update; re-embed everything when the model changes</li>
+      <li>Embed sections, not just whole courses, for precise matches</li>
+      <li>Use models trained for similarity; raw BERT embeddings rank poorly</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+<script>
+(function () {
+
+  // ── Progress bar ──
+  var bar = document.getElementById('progress-bar');
+  function updateBar() {
+    var scrolled = window.scrollY;
+    var total = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX(' + (total > 0 ? scrolled / total : 0) + ')';
+  }
+  window.addEventListener('scroll', updateBar, { passive: true });
+  updateBar();
+
+  // ── Back-to-top button ──
+  var btt = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function () {
+    btt.classList.toggle('visible', window.scrollY > 400);
+  }, { passive: true });
+  btt.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: window.lnScroll });
+  });
+
+  // ── Mobile sidebar toggle ──
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('sidebar-overlay');
+  var toggle = document.getElementById('nav-toggle');
+  var closeBtn = document.getElementById('sidebar-close');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+  }
+  if (toggle)   toggle.addEventListener('click', openSidebar);
+  if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+  if (overlay)  overlay.addEventListener('click', closeSidebar);
+
+  // Close sidebar when a section link is clicked on mobile
+  sidebar.querySelectorAll('.nav-sections a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      if (window.innerWidth <= 768) closeSidebar();
+    });
+  });
+
+  // ── Chapter group expand/collapse ──
+  document.querySelectorAll('.nav-ch-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var ch = btn.closest('.nav-ch');
+      ch.classList.toggle('open');
+    });
+  });
+
+  // ── Section number prominence in headings ──
+  var numRe = /^(\d+\.\d+)\s+/;
+  document.querySelectorAll('h3').forEach(function (h) {
+    var m = h.textContent.match(numRe);
+    if (!m) return;
+    var rest = h.innerHTML.replace(numRe, '');
+    h.innerHTML = '<span class="section-num">' + m[1] + '</span>' + rest;
+  });
+
+  // ── Active nav tracking via IntersectionObserver on sections ──
+  // Map section id → nav link
+  var sectionLinks = {};
+  sidebar.querySelectorAll('.nav-sections a[href^="#s"]').forEach(function(a) {
+    var id = a.getAttribute('href').slice(1);
+    sectionLinks[id] = a;
+  });
+
+  // Map chapter nav buttons
+  var chapterBtns = {};
+  document.querySelectorAll('.nav-ch').forEach(function(el) {
+    var btn = el.querySelector('.nav-ch-btn');
+    var chId = btn.getAttribute('data-ch');
+    if (chId) chapterBtns[chId] = { el: el, btn: btn };
+  });
+
+  var activeSection = null;
+  var activeChapter = null;
+
+  function setActive(sectionId) {
+    if (sectionId === activeSection) return;
+
+    // Deactivate old section
+    if (activeSection && sectionLinks[activeSection]) {
+      sectionLinks[activeSection].classList.remove('active');
+    }
+
+    // Activate new section
+    activeSection = sectionId;
+    if (activeSection && sectionLinks[activeSection]) {
+      sectionLinks[activeSection].classList.add('active');
+      // Scroll the link into view within sidebar
+      var link = sectionLinks[activeSection];
+      var sb = document.getElementById('sidebar');
+      var linkTop = link.offsetTop;
+      var sbScrollTop = sb.scrollTop;
+      var sbH = sb.clientHeight;
+      if (linkTop < sbScrollTop + 60 || linkTop > sbScrollTop + sbH - 80) {
+        sb.scrollTo({ top: linkTop - sbH / 2, behavior: window.lnScroll });
+      }
+    }
+
+    // Determine chapter from section id (e.g. s3-4 → ch3)
+    var chNum = sectionId ? sectionId.match(/^s(\d+)-/) : null;
+    var newChapter = chNum ? 'ch' + chNum[1] : null;
+
+    if (newChapter !== activeChapter) {
+      // Deactivate old chapter
+      if (activeChapter && chapterBtns[activeChapter]) {
+        chapterBtns[activeChapter].btn.classList.remove('active');
+        chapterBtns[activeChapter].el.classList.remove('open');
+      }
+      activeChapter = newChapter;
+      if (activeChapter && chapterBtns[activeChapter]) {
+        chapterBtns[activeChapter].btn.classList.add('active');
+        chapterBtns[activeChapter].el.classList.add('open');
+      }
+    }
+  }
+
+  // Observe all h3 sections
+  var sectionIds = Object.keys(sectionLinks);
+  var sectionObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        setActive(entry.target.id);
+      }
+    });
+  }, { rootMargin: '-3px 0px -60% 0px', threshold: 0 });
+
+  sectionIds.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) sectionObserver.observe(el);
+  });
+
+  // ── Wrap pre blocks: code header with lang badge + copy button ──
+  // Language comes from <pre data-lang="python|bash|json|text">; default is Python.
+  var LABELS = { python: 'Python', bash: 'Shell', json: 'JSON', text: 'Text' };
+  function langOf(pre) { return pre.getAttribute('data-lang') || 'python'; }
+
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    var header = document.createElement('div');
+    header.className = 'code-header';
+    var badge = document.createElement('span');
+    badge.className = 'lang-badge';
+    badge.textContent = LABELS[langOf(pre)] || langOf(pre);
+    var btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', function () {
+      var code = pre.querySelector('code');
+      var text = code ? code.innerText : pre.innerText;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+    header.appendChild(badge);
+    header.appendChild(btn);
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(header);
+    wrap.appendChild(pre);
+  });
+
+
+  // ── Python / shell / JSON highlighting (whole-block tokenizer, no dependencies) ──
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function span(cls, s) { return '<span class="' + cls + '">' + esc(s) + '</span>'; }
+
+  // Run a tokenizer regex over s; fn(match) returns HTML, gaps are escaped.
+  function tokenize(s, re, fn) {
+    var out = '', last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(s)) !== null) {
+      if (m[0] === '') { re.lastIndex++; continue; }
+      out += esc(s.slice(last, m.index)) + fn(m);
+      last = m.index + m[0].length;
+    }
+    return out + esc(s.slice(last));
+  }
+
+  var PY_KW = 'and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|None|True|False';
+  var PY_STR = /(?:[rbfRBF]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/.source;
+  var PY_TOK = new RegExp(
+    '(' + PY_STR + ')' +                         // 1 string
+    '|(#.*)' +                                   // 2 comment
+    '|(^[ \\t]*@[\\w.]+)' +                      // 3 decorator
+    '|\\b(' + PY_KW + ')\\b' +                   // 4 keyword
+    '|\\b(\\d[\\d_]*(?:\\.\\d+)?(?:e-?\\d+)?)\\b' + // 5 number
+    '|\\b([A-Za-z_]\\w*)(?=\\()',                // 6 call
+    'gm');
+  function hlPython(code) {
+    return tokenize(code, PY_TOK, function (t) {
+      if (t[1]) return span('hl-str', t[1]);
+      if (t[2]) return span('hl-comment', t[2]);
+      if (t[3]) return span('hl-flag', t[3]);
+      if (t[4]) return span('hl-kw', t[4]);
+      if (t[5]) return span('hl-num', t[5]);
+      return span('hl-cmd', t[6]);
+    });
+  }
+
+  var SH_TOK = /('[^'\n]*'|"(?:[^"\\\n]|\\.)*")|((?:^|[ \t])#.*)|(^[ \t]*|\|[ \t]*|&&[ \t]*)([A-Za-z][\w.\-]*)|([ \t])(--?[A-Za-z][\w\-]*)/gm;
+  function hlShell(code) {
+    return tokenize(code, SH_TOK, function (t) {
+      if (t[1]) return span('hl-str', t[1]);
+      if (t[2]) return span('hl-comment', t[2]);
+      if (t[4] !== undefined) return esc(t[3]) + span('hl-cmd', t[4]);
+      return esc(t[5]) + span('hl-flag', t[6]);
+    });
+  }
+
+  var JSON_TOK = /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\b\d+(?:\.\d+)?(?:e-?\d+)?\b|\btrue\b|\bfalse\b|\bnull\b)/g;
+  function hlJson(code) {
+    return tokenize(code, JSON_TOK, function (t) {
+      if (t[1]) return t[2] ? span('hl-key', t[1]) + esc(t[2]) : span('hl-str', t[1]);
+      return span('hl-num', t[3]);
+    });
+  }
+
+  document.querySelectorAll('pre code').forEach(function (block) {
+    var lang = langOf(block.parentNode);
+    var text = block.textContent;
+    if (lang === 'python') block.innerHTML = hlPython(text);
+    else if (lang === 'bash') block.innerHTML = hlShell(text);
+    else if (lang === 'json') block.innerHTML = hlJson(text);
+  });
+
+}());
+</script>
+<!-- ln-shared:body -->
+<script>
+(function () {
+  var file = location.pathname.split('/').pop() || 'index.html';
+  var root = document.documentElement;
+
+  // ── Theme toggle ──
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  var logo = document.getElementById('sidebar-logo');
+  if (logo) {
+    var btn = document.createElement('button');
+    btn.id = 'theme-toggle';
+    btn.type = 'button';
+    function label() {
+      btn.textContent = isDark() ? '☀' : '☾';
+      btn.title = isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-label', btn.title);
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
+    }
+    btn.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('ln-theme', next); } catch (e) {}
+      label();
+    });
+    label();
+    logo.insertBefore(btn, document.getElementById('sidebar-close'));
+  }
+
+  // ── Back to the landing page ──
+  var sidebar = document.getElementById('sidebar');
+  if (sidebar && logo && !document.getElementById('home-link')) {
+    var home = document.createElement('a');
+    home.id = 'home-link';
+    home.href = 'index.html';
+    home.textContent = '← All courses';
+    sidebar.insertBefore(home, logo);
+  }
+
+  // ── Accessibility: names, states and focus ──
+  var chrome = document.getElementById('sidebar');
+  var menu = document.getElementById('nav-toggle');
+  var closer = document.getElementById('sidebar-close');
+  var content = document.getElementById('content');
+  if (logo) document.body.setAttribute('data-course', logo.querySelector('a').textContent);
+
+  // Chapter buttons announce open/closed; the section being read is the current link
+  function syncChapter(ch) {
+    ch.querySelector('.nav-ch-btn').setAttribute('aria-expanded', String(ch.classList.contains('open')));
+  }
+  function syncLink(a) {
+    if (a.classList.contains('active')) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+  // On phones the page behind the open menu is inert; closing hands focus back
+  var followedLink = false;
+  function syncMenu() {
+    var open = chrome.classList.contains('open');
+    menu.setAttribute('aria-expanded', String(open));
+    content.inert = open;
+    if (open) { followedLink = false; closer.focus(); }
+    else if (!followedLink) menu.focus({ preventScroll: true });
+  }
+  if (chrome && menu && closer && content) {
+    chrome.querySelectorAll('.nav-ch').forEach(syncChapter);
+    chrome.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-sections a')) followedLink = true;
+    }, true);
+    new MutationObserver(function (changes) {
+      changes.forEach(function (c) {
+        if (c.target === chrome) syncMenu();
+        else if (c.target.classList.contains('nav-ch')) syncChapter(c.target);
+        else if (c.target.matches('.nav-sections a')) syncLink(c.target);
+      });
+    }).observe(chrome, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && chrome.classList.contains('open')) closer.click();
+    });
+  }
+
+  // Announce a successful copy
+  var status = document.createElement('div');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  document.body.appendChild(status);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy-btn');
+    if (!b) return;
+    status.textContent = '';
+    setTimeout(function () { if (b.classList.contains('copied')) status.textContent = 'Code copied'; }, 200);
+  });
+
+  // Code is never translated; blocks that scroll sideways can be reached by keyboard
+  document.querySelectorAll('pre, .inline-code').forEach(function (el) { el.setAttribute('translate', 'no'); });
+  var scrollers = Array.prototype.filter.call(document.querySelectorAll('pre, .table-wrap'), function (el) {
+    return el.scrollWidth > el.clientWidth;
+  });
+  scrollers.forEach(function (el) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', el.tagName === 'PRE' ? 'Code example' : 'Table');
+  });
+
+  // ── Remember the last section read, for "Continue at…" on the landing page ──
+  var heads = document.querySelectorAll('h3[id^="s"]');
+  if (!('IntersectionObserver' in window) || !heads.length) return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var m = e.target.id.match(/^s(\d+)-(\d+)$/);
+      if (!m) return;
+      var title = e.target.textContent.replace(/^\s*\d+\.\d+\s*/, '').trim();
+      try {
+        localStorage.setItem('ln-progress:' + file, JSON.stringify({
+          id: e.target.id, num: m[1] + '.' + m[2], title: title, ts: Date.now()
+        }));
+      } catch (err) {}
+    });
+  }, { rootMargin: '-3px 0px -60% 0px', threshold: 0 });
+  heads.forEach(function (h) { obs.observe(h); });
+}());
+</script>
+<!-- /ln-shared:body -->
+</body>
+</html>
